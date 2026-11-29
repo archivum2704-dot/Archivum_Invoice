@@ -51,11 +51,20 @@ export async function updateSession(request: NextRequest) {
     // Google Play links here from the store listing: anyone, signed in or not,
     // must be able to read how to delete their account.
     '/eliminar-cuenta',
+    // The public blog and what search engines and AI assistants read.
+    '/blog',
+    '/sitemap.xml',
+    '/robots.txt',
+    '/llms.txt',
   ]
+  const path0 = request.nextUrl.pathname
   const isPublicRoute = publicRoutes.some(route =>
     route === '/'
-      ? request.nextUrl.pathname === '/'
-      : request.nextUrl.pathname.startsWith(route),
+      ? path0 === '/'
+      // '/blog' must not also open '/blog-admin' (the editor needs a session).
+      : route === '/blog'
+        ? path0 === '/blog' || path0.startsWith('/blog/')
+        : path0.startsWith(route),
   )
 
   // API routes authenticate themselves and answer in JSON — they accept a

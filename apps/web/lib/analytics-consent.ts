@@ -27,7 +27,7 @@ export const PUBLIC_PATHS = new Set([
 
 export function isPublicPath(pathname: string): boolean {
   const normalized = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname
-  return PUBLIC_PATHS.has(normalized)
+  return PUBLIC_PATHS.has(normalized) || normalized === "/blog" || normalized.startsWith("/blog/")
 }
 
 export type CookieConsent = "granted" | "denied"
