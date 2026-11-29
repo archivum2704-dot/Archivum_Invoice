@@ -4,6 +4,7 @@ import { sendWithRetry, explainResendError } from '@/lib/resend-send'
 import { getApiClient } from '@/lib/supabase/api-auth'
 import { renderDocument, type DocKind } from '@/lib/document-render'
 import { buildDocumentEmail, buildDocumentSubject } from '@/lib/document-email'
+import { checkEmailLimit, logEmailSent } from '@/lib/email-limit'
 
 export const runtime = 'nodejs'
 
@@ -12,6 +13,10 @@ const FROM_EMAIL = process.env.RESEND_FROM ?? 'onboarding@resend.dev'
 // Deliberately permissive: the point is to reject typos and obvious rubbish,
 // not to police what a valid address may look like.
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+// The note the sender adds to the email. Long enough for a real message,
+// short enough that nobody pastes a whole mailing into it.
+const MAX_MESSAGE = 2000
 
 /**
  * Email an invoice, quote or delivery note to its client, PDF attached.
@@ -28,6 +33,9 @@ export async function POST(req: NextRequest) {
 
     if (!id || (kind !== 'invoice' && kind !== 'quote')) {
       return NextResponse.json({ error: 'missing_fields' }, { status: 400 })
+    }
+    if (typeof message === 'string' && message.length > MAX_MESSAGE) {
+      return NextResponse.json({ error: 'message_too_long', detail: `El mensaje no puede pasar de ${MAX_MESSAGE} caracteres.` }, { status: 422 })
     }
 
     const supabase = await getApiClient(req)
@@ -56,6 +64,13 @@ export async function POST(req: NextRequest) {
       }, { status: 503 })
     }
 
+    // Without a limit, anyone who signs up could use our sender address for
+    // bulk mail (20261130_email_send_log.sql).
+    const limit = await checkEmailLimit(doc.organizationId)
+    if (!limit.ok) {
+      return NextResponse.json({ error: 'email_rate_limited', detail: limit.detail }, { status: 429 })
+    }
+
     const { error: sendErr } = await sendWithRetry(new Resend(key), {
       from: FROM_EMAIL,
       to: recipient,
@@ -69,6 +84,8 @@ export async function POST(req: NextRequest) {
       const quota = sendErr.name === 'daily_quota_exceeded' || sendErr.name === 'monthly_quota_exceeded'
       return NextResponse.json({ error: quota ? 'email_quota_exceeded' : 'send_failed', detail: explainResendError(sendErr) }, { status: quota ? 429 : 502 })
     }
+
+    await logEmailSent(doc.organizationId, user.id, recipient)
 
     // Record that the invoice went out, so it reads "Enviada" instead of
     // just "Emitida" (WEB-014). Best-effort: the mail has already left, and a

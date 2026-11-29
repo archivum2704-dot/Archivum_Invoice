@@ -197,7 +197,7 @@ export function BillingView() {
     const data = await res.json()
     setSaving(false)
     if (data.ok) { setAddonMsg("Cambios aplicados. El ajuste proporcional se facturará de inmediato."); await mutate() }
-    else setAddonMsg(`Error: ${data.error}`)
+    else setAddonMsg(data.detail ?? `Error: ${data.error}`)
   }
 
   if (loading) return (
