@@ -31,6 +31,7 @@ import { getStockWarnings } from "@/lib/stock";
 import { confirmStockWarnings } from "@/lib/stock-warning-alert";
 import { clientLabel } from "@/lib/client-checks";
 import { forRole } from "@/lib/company-kind";
+import { fetchAllRows } from "@/lib/fetch-all";
 
 const IVA_RATES = ["", "4", "10", "21"];
 const RET_RATES = ["", "7", "15", "19"];
@@ -104,7 +105,7 @@ function FacturacionScreenContent() {
   const load = useCallback(async () => {
     if (!orgId) return;
     const [{ data: inv }, { data: co }, { data: pr }] = await Promise.all([
-      supabase.from("invoices").select("*").eq("organization_id", orgId).order("created_at", { ascending: false }),
+      fetchAllRows(() => supabase.from("invoices").select("*").eq("organization_id", orgId).order("created_at", { ascending: false })),
       supabase.from("companies").select("*").eq("organization_id", orgId).eq("is_active", true).order("name"),
       supabase.from("products").select("id, name, sku, unit_price, tax_rate, unit, track_stock, stock_qty, min_stock").eq("organization_id", orgId).eq("is_active", true).order("name"),
     ]);

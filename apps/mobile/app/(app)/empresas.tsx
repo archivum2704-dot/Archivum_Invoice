@@ -29,6 +29,7 @@ import { KeyboardModal } from "@/components/KeyboardModal";
 import { pricingParams, resolveEntitlements } from "@/lib/pricing";
 import { Badge, Button, Card, EmptyState, Input } from "@/components/ui";
 import { hasRole, isClient, kindOf, withRole, type CompanyKind, type CompanyRole } from "@/lib/company-kind";
+import { fetchAllRows } from "@/lib/fetch-all";
 
 
 
@@ -490,7 +491,7 @@ function EmpresasScreenContent() {
     if (!orgId) { setLoading(false); return; }
     const [{ data: comps }, { data: counts }, { data: orgData }] = await Promise.all([
       supabase.from("companies").select("*").eq("organization_id", orgId).order("name"),
-      supabase.from("documents").select("company_id").eq("organization_id", orgId).not("company_id", "is", null),
+      fetchAllRows<{ company_id: string | null }>(() => supabase.from("documents").select("company_id").eq("organization_id", orgId).not("company_id", "is", null)),
       supabase.from("organizations").select("subscription_plan, subscription_status, extra_companies_quantity").eq("id", orgId).single(),
     ]);
     const countMap: Record<string, number> = {};

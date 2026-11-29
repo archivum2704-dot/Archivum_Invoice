@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import type { BadgeTone } from "@/components/ui";
 import { quoteStatusKey, quoteStatusTone } from "@/lib/quote-status";
+import { fetchAllRows } from "@/lib/fetch-all";
 
 export type LinkedStatus = { labelKey: string; tone: BadgeTone };
 
@@ -16,8 +17,8 @@ export type LinkedStatus = { labelKey: string; tone: BadgeTone };
  */
 export async function fetchLinkedStatuses(orgId: string): Promise<Map<string, LinkedStatus>> {
   const [{ data: quotes }, { data: invoices }] = await Promise.all([
-    supabase.from("quotes").select("kind, status, document_id").eq("organization_id", orgId).not("document_id", "is", null),
-    supabase.from("invoices").select("*").eq("organization_id", orgId).not("document_id", "is", null),
+    fetchAllRows(() => supabase.from("quotes").select("kind, status, document_id").eq("organization_id", orgId).not("document_id", "is", null)),
+    fetchAllRows(() => supabase.from("invoices").select("*").eq("organization_id", orgId).not("document_id", "is", null)),
   ]);
   const map = new Map<string, LinkedStatus>();
   for (const q of (quotes ?? []) as any[]) {

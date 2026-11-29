@@ -21,6 +21,7 @@ import { DocRow } from "@/components/DocRow";
 import { useLinkedStatuses } from "@/lib/linked-status";
 import { isExpenseDoc } from "@/lib/document-flow";
 import { UploadFab } from "@/components/UploadFab";
+import { fetchAllRows } from "@/lib/fetch-all";
 
 /* ── Bar chart (SVG, no external lib needed) ─────────────────────────────── */
 function BarChart({ data, C }: { data: { month: string; count: number }[]; C: Colors }) {
@@ -93,11 +94,12 @@ export default function DashboardScreen() {
   const load = useCallback(async () => {
     if (!orgId) { setLoading(false); return; }
 
-    const { data: allDocs } = await supabase
+    // Todos, no los primeros 1.000: los totales del panel salen de aquí.
+    const { data: allDocs } = await fetchAllRows<any>(() => supabase
       .from("documents")
       .select("id, document_number, document_type, status, total, issue_date, companies(name)")
       .eq("organization_id", orgId)
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: false }));
 
     const docs = allDocs ?? [];
 

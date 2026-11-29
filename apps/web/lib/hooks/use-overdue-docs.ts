@@ -1,6 +1,7 @@
 import useSWR from "swr"
 import { createClient } from "@/lib/supabase/client"
 import { ALL_ORGS_ID } from "@/lib/context/organization-context"
+import { fetchAllRows } from '@/lib/fetch-all'
 
 export type OverdueDoc = {
   id: string
@@ -20,16 +21,19 @@ async function fetchOverdue(orgId: string): Promise<OverdueDoc[]> {
   // Fetch docs that are either:
   //   a) explicitly status=overdue, OR
   //   b) status=pending with a due_date that has already passed
-  let query = supabase
-    .from("documents")
-    .select("id, document_number, document_type, status, due_date, total, currency, company:companies(name)")
-  if (orgId !== ALL_ORGS_ID) {
-    query = query.eq("organization_id", orgId)
+  const build = () => {
+    let query = supabase
+      .from("documents")
+      .select("id, document_number, document_type, status, due_date, total, currency, company:companies(name)")
+    if (orgId !== ALL_ORGS_ID) {
+      query = query.eq("organization_id", orgId)
+    }
+    return query
+      .or(`status.eq.overdue,and(status.eq.pending,due_date.lt.${today})`)
+      .not("due_date", "is", null)
+      .order("due_date", { ascending: true })
   }
-  const { data, error } = await query
-    .or(`status.eq.overdue,and(status.eq.pending,due_date.lt.${today})`)
-    .not("due_date", "is", null)
-    .order("due_date", { ascending: true })
+  const { data, error } = await fetchAllRows(build)
 
   if (error) throw error
   return (data ?? []) as unknown as OverdueDoc[]

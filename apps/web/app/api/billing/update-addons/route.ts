@@ -10,7 +10,8 @@ export async function POST(req: NextRequest) {
     if (!orgId || extraUsers == null || extraDocs == null) {
       return NextResponse.json({ error: 'missing_fields' }, { status: 400 })
     }
-    if (extraUsers < 0 || extraDocs < 0) {
+    const validQty = (n: unknown) => Number.isInteger(n) && (n as number) >= 0 && (n as number) <= 1000
+    if (!validQty(extraUsers) || !validQty(extraDocs) || !validQty(extraCompanies)) {
       return NextResponse.json({ error: 'invalid_quantity' }, { status: 400 })
     }
 
@@ -101,10 +102,24 @@ export async function POST(req: NextRequest) {
       for (const it of items) if (it.price) it.tax_rates = [iva]
     }
 
-    await stripe.subscriptions.update(org.stripe_subscription_id, {
-      items,
-      proration_behavior: 'always_invoice',
-    })
+    // error_if_incomplete: if the card is declined, Stripe rolls the change
+    // back. Without it the new quantity stuck even unpaid, and the webhook
+    // (customer.subscription.updated) added 250 documents per pack anyway.
+    try {
+      await stripe.subscriptions.update(org.stripe_subscription_id, {
+        items,
+        proration_behavior: 'always_invoice',
+        payment_behavior: 'error_if_incomplete',
+      })
+    } catch (err: any) {
+      if (err?.type === 'StripeCardError' || err?.code === 'card_declined' || err?.code === 'subscription_payment_intent_requires_action') {
+        return NextResponse.json({
+          error: 'payment_failed',
+          detail: 'No se ha podido cobrar el cambio, así que no se ha aplicado. Revisa la tarjeta en «Gestionar facturación» y vuelve a intentarlo.',
+        }, { status: 402 })
+      }
+      throw err
+    }
 
     return NextResponse.json({ ok: true, changed: true })
   } catch (err) {

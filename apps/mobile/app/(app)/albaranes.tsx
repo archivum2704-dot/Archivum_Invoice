@@ -20,6 +20,7 @@ import { spacing } from "@/lib/spacing";
 import { formatMoney } from "@/lib/currency";
 import { getStockWarnings, type StockWarning } from "@/lib/stock";
 import { confirmStockWarnings } from "@/lib/stock-warning-alert";
+import { fetchAllRows } from "@/lib/fetch-all";
 
 interface Note {
   id: string;
@@ -55,12 +56,12 @@ function AlbaranesContent() {
   const load = useCallback(async () => {
     if (!orgId) { setLoading(false); return; }
     const [{ data }, { data: pr }] = await Promise.all([
-      supabase
+      fetchAllRows(() => supabase
         .from("quotes")
         .select("id, full_number, client_name, total, status, issue_date, currency")
         .eq("organization_id", orgId)
         .eq("kind", "delivery_note")
-        .order("created_at", { ascending: false }),
+        .order("created_at", { ascending: false })),
       supabase
         .from("products")
         .select("id, name, unit, track_stock, stock_qty, min_stock")

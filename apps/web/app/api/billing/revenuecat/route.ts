@@ -136,7 +136,13 @@ export async function POST(req: NextRequest) {
         if (!plan) break
         if (org.stripe_subscription_id && ['active', 'trialing', 'past_due'].includes(org.subscription_status ?? '')) {
           // No debería pasar: la app no deja comprar si ya se paga en la web.
-          console.warn('[revenuecat] la organización ya tiene suscripción de Stripe', orgId, event.id)
+          // Si pasa, manda la suscripción de Stripe: si no, cuando caducara la
+          // de la tienda (EXPIRATION) la organización bajaría al Gratuito
+          // pagando todavía en la web. El id de la organización lo pone la app
+          // al identificarse en RevenueCat, así que no se fía de él para pisar
+          // una suscripción que ya existe.
+          console.warn('[revenuecat] la organización ya paga con Stripe; compra de tienda ignorada', orgId, event.id)
+          break
         }
         await admin.from('organizations').update({
           subscription_plan: plan,
