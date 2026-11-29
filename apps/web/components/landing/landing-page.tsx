@@ -766,6 +766,7 @@ export function LandingPage() {
           </div>
           <div className="flex flex-wrap justify-center gap-x-5 gap-y-2">
             {/* LSSI art. 10: el aviso legal tiene que estar a un clic desde la web. */}
+            <Link href="/blog" className="transition-colors hover:text-foreground">Blog</Link>
             <Link href="/terminos" className="transition-colors hover:text-foreground">Aviso legal</Link>
             <Link href="/privacidad" className="transition-colors hover:text-foreground">Privacidad</Link>
             <Link href="/cookies" className="transition-colors hover:text-foreground">Cookies</Link>

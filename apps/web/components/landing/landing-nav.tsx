@@ -11,6 +11,7 @@ const LINKS = [
   { href: "#como-funciona", label: "Cómo funciona" },
   { href: "#planes", label: "Planes" },
   { href: "#preguntas", label: "Preguntas" },
+  { href: "/blog", label: "Blog" },
 ]
 
 export function LandingNav() {

@@ -25,12 +25,12 @@ import {
   Truck,
   Lock,
   Factory,
-  ShoppingCart,
-} from "lucide-react"
+  ShoppingCart, Newspaper } from "lucide-react"
 import { Logo } from "@/components/logo"
 import { isClient } from "@/lib/company-kind"
 import { useTranslations, useLocale } from "next-intl"
 import { cn } from "@/lib/utils"
+import { useIsBlogEditor } from "@/lib/hooks/use-blog-editor"
 import { useOrganization, ALL_ORGS_ID } from "@/lib/context/organization-context"
 import { createClient } from "@/lib/supabase/client"
 import { LanguageSwitcher } from "@/components/language-switcher"
@@ -119,6 +119,7 @@ export function Sidebar({ onClose }: { onClose?: () => void } = {}) {
   const pathname = usePathname()
   const router = useRouter()
   const { currentOrg, userProfile, isPlatformAdmin } = useOrganization()
+  const isBlogEditor = useIsBlogEditor(userProfile?.id)
   const taxMode = useTaxAuthorityMode()
   const { overdueCount } = useOverdueDocs(currentOrg?.id ?? null)
   const { documents } = useDocuments(currentOrg?.id ?? null)
@@ -206,6 +207,11 @@ export function Sidebar({ onClose }: { onClose?: () => void } = {}) {
     { section: "usuarios" as const, label: t("users"), icon: Users, href: "/usuarios" },
     ...(isPlatformAdmin
       ? [{ section: "admin" as const, label: t("adminPanel"), icon: ShieldCheck, href: "/admin-dashboard" }]
+      : []),
+    // Editor del blog público (blog_editors o super_admin). Sección «dashboard»
+    // porque no depende del plan ni del rol en la organización.
+    ...(isBlogEditor
+      ? [{ section: "dashboard" as const, label: "Blog", icon: Newspaper, href: "/blog-admin" }]
       : []),
   ].map(item => ({ ...item, locked: !canAccess(item.section, accessCtx) }))
 
