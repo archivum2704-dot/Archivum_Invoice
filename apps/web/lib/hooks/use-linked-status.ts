@@ -2,6 +2,7 @@ import useSWR from 'swr'
 import { createClient } from '@/lib/supabase/client'
 import { ALL_ORGS_ID } from '@/lib/context/organization-context'
 import { quoteStatusLabel, quoteStatusStyle } from '@/lib/quote-status'
+import { fetchAllRows } from '@/lib/fetch-all'
 
 export type LinkedStatus = { label: string; style: string; href: string; source: 'quote' | 'delivery_note' | 'invoice' }
 
@@ -17,10 +18,11 @@ export type LinkedStatus = { label: string; style: string; href: string; source:
  */
 async function fetchLinked(orgId: string): Promise<Map<string, LinkedStatus>> {
   const supabase: any = createClient()
-  let qq = supabase.from('quotes').select('id, kind, status, document_id').not('document_id', 'is', null)
-  let iq = supabase.from('invoices').select('*').not('document_id', 'is', null)
-  if (orgId !== ALL_ORGS_ID) { qq = qq.eq('organization_id', orgId); iq = iq.eq('organization_id', orgId) }
-  const [{ data: quotes }, { data: invoices }] = await Promise.all([qq, iq])
+  const scoped = (q: any) => (orgId !== ALL_ORGS_ID ? q.eq('organization_id', orgId) : q)
+  const [{ data: quotes }, { data: invoices }] = await Promise.all([
+    fetchAllRows<any>(() => scoped(supabase.from('quotes').select('id, kind, status, document_id').not('document_id', 'is', null))),
+    fetchAllRows<any>(() => scoped(supabase.from('invoices').select('*').not('document_id', 'is', null))),
+  ])
 
   const map = new Map<string, LinkedStatus>()
   for (const q of quotes ?? []) {

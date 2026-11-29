@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase"
+import { fetchAllRows } from "@/lib/fetch-all"
 
 /**
  * Un número de factura no puede repetirse dentro de la misma cuenta.
@@ -40,11 +41,12 @@ export async function findDocumentNumberConflict(
   if (opts.documentType !== "invoice_issued" && opts.documentType !== "invoice_received") return null
 
   if (opts.documentType === "invoice_issued") {
-    const { data: invs } = await supabase
+    // Todas, no las primeras 1.000: si no, un número repetido pasaría sin aviso.
+    const { data: invs } = await fetchAllRows(() => supabase
       .from("invoices")
       .select("id, full_number, document_id")
       .eq("organization_id", opts.orgId)
-      .not("full_number", "is", null)
+      .not("full_number", "is", null))
     const hit = (invs ?? []).find((i: any) =>
       norm(i.full_number ?? "") === number &&
       // An invoice's own archived PDF is that invoice, not a second one.
@@ -52,16 +54,17 @@ export async function findDocumentNumberConflict(
     if (hit) return { kind: "invoice", number: hit.full_number }
   }
 
-  let q = supabase
-    .from("documents")
-    .select("id, document_number, company_id")
-    .eq("organization_id", opts.orgId)
-    .eq("document_type", opts.documentType)
-    .not("document_number", "is", null)
-  if (opts.documentType === "invoice_received") {
-    q = opts.companyId ? q.eq("company_id", opts.companyId) : q.is("company_id", null)
+  const build = () => {
+    const q = supabase
+      .from("documents")
+      .select("id, document_number, company_id")
+      .eq("organization_id", opts.orgId)
+      .eq("document_type", opts.documentType)
+      .not("document_number", "is", null)
+    if (opts.documentType !== "invoice_received") return q
+    return opts.companyId ? q.eq("company_id", opts.companyId) : q.is("company_id", null)
   }
-  const { data: docs } = await q
+  const { data: docs } = await fetchAllRows(build)
   const dup = (docs ?? []).find((d: any) =>
     d.id !== opts.excludeDocumentId && norm(d.document_number ?? "") === number)
   if (dup) return { kind: "document", number: dup.document_number }

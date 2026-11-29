@@ -1,6 +1,7 @@
 import useSWR from 'swr'
 import { createClient } from '@/lib/supabase/client'
 import { ALL_ORGS_ID } from '@/lib/context/organization-context'
+import { fetchAllRows } from '@/lib/fetch-all'
 
 export type QuoteStatus = 'draft' | 'sent' | 'accepted' | 'rejected' | 'converted' | 'open'
 
@@ -72,11 +73,14 @@ export type QuoteLine = {
 
 async function fetchQuotes(orgId: string, kind: QuoteKind): Promise<Quote[]> {
   const supabase: any = createClient()
-  let query = supabase
-    .from('quotes').select('*, client:companies!client_company_id(name, cif)')
-    .eq('kind', kind)
-  if (orgId !== ALL_ORGS_ID) query = query.eq('organization_id', orgId)
-  const { data, error } = await query.order('created_at', { ascending: false })
+  const build = () => {
+    let query = supabase
+      .from('quotes').select('*, client:companies!client_company_id(name, cif)')
+      .eq('kind', kind)
+    if (orgId !== ALL_ORGS_ID) query = query.eq('organization_id', orgId)
+    return query.order('created_at', { ascending: false })
+  }
+  const { data, error } = await fetchAllRows(build)
   if (error) throw error
   return (data ?? []) as unknown as Quote[]
 }

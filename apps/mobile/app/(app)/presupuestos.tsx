@@ -30,6 +30,7 @@ import { radius } from "@/lib/radius";
 import { CURRENCIES, DEFAULT_CURRENCY, needsExchangeRate, formatMoney } from "@/lib/currency";
 import { clientLabel } from "@/lib/client-checks";
 import { forRole } from "@/lib/company-kind";
+import { fetchAllRows } from "@/lib/fetch-all";
 
 const IVA_RATES = ["", "4", "10", "21"];
 const RET_RATES = ["", "7", "15", "19"];
@@ -94,7 +95,7 @@ function PresupuestosScreenContent() {
   const load = useCallback(async () => {
     if (!orgId) return;
     const [{ data: q }, { data: co }, { data: pr }] = await Promise.all([
-      supabase.from("quotes").select("id, full_number, client_name, total, status, issue_date, currency").eq("organization_id", orgId).eq("kind", "quote").neq("status", "converted").order("created_at", { ascending: false }),
+      fetchAllRows(() => supabase.from("quotes").select("id, full_number, client_name, total, status, issue_date, currency").eq("organization_id", orgId).eq("kind", "quote").neq("status", "converted").order("created_at", { ascending: false })),
       supabase.from("companies").select("*").eq("organization_id", orgId).eq("is_active", true).order("name"),
       supabase.from("products").select("id, name, unit_price, tax_rate").eq("organization_id", orgId).eq("is_active", true).order("name"),
     ]);

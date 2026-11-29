@@ -24,6 +24,7 @@ import { useLinkedStatuses } from "@/lib/linked-status";
 import { UploadFab } from "@/components/UploadFab";
 import { Button, EmptyState, Input } from "@/components/ui";
 import { DateField } from "@/components/DateField";
+import { fetchAllRows } from "@/lib/fetch-all";
 
 interface Folder { id: string; name: string }
 
@@ -154,11 +155,11 @@ export default function BibliotecaScreen() {
     if (!orgId) { setLoading(false); return; }
     // Row-level security already limits both lists to what this member may see.
     const [{ data: docData }, { data: folderData }] = await Promise.all([
-      supabase
+      fetchAllRows<any>(() => supabase
         .from("documents")
         .select("id, document_number, document_type, status, total, currency, issue_date, folder_id, company_id, companies(name)")
         .eq("organization_id", orgId)
-        .order("created_at", { ascending: false }),
+        .order("created_at", { ascending: false })),
       supabase
         .from("folders")
         .select("id, name")
