@@ -4,6 +4,7 @@ import { Resend } from 'resend'
 import { getApiClient } from '@/lib/supabase/api-auth'
 import { getStripe } from '@/lib/stripe'
 import { sendWithRetry } from '@/lib/resend-send'
+import { CONTACT_EMAIL } from '@/lib/contact'
 import {
   ACCOUNT_DELETION_CONFIRM_WORD,
   ORG_DATA_RETENTION_DAYS,
@@ -39,7 +40,7 @@ function getAdmin() {
 }
 
 const FROM_EMAIL = process.env.RESEND_FROM ?? 'onboarding@resend.dev'
-const NOTIFY_EMAIL = 'facturas@archivum.es'
+const NOTIFY_EMAIL = CONTACT_EMAIL
 
 type Membership = { organization_id: string; role: string }
 
