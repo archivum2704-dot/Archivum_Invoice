@@ -587,9 +587,8 @@ export function SettingsView() {
           </div>
         </Section>
 
-        {/* Pending final legal text (see LegalPlaceholder), but the pages and
-            their entry point exist now rather than after the fact — the same
-            "don't leave it undiscoverable" fix applied to VERI*FACTU above. */}
+        {/* Textos legales del abogado (docs/legal/), con su entrada visible
+            aquí: el mismo arreglo de «que se pueda encontrar» que VERI*FACTU. */}
         <Section
           title="Legal"
           description="Política de privacidad, cookies, términos y condiciones y contrato de encargo del tratamiento."
