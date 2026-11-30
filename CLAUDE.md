@@ -409,6 +409,12 @@ en varios sitios acaba divergiendo**. Por eso:
 - **RN Modal y el teclado**: usar siempre `KeyboardModal`, no `Modal`.
 - **Componentes definidos dentro de componentes** remontan en cada tecleo y cierran
   el teclado tras un carácter. Sacarlos a nivel de módulo.
+- **«Failed to fetch (ddlvrycexamzznwtmchd.supabase.co)» al entrar** = la red del usuario no llega a
+  Supabase, no un fallo nuestro. Visto el 30 nov (domingo, hora de partido): desde la wifi de
+  casa fallaba y con datos móviles entraba. Muy probablemente el bloqueo de IP de Cloudflare que
+  ordenan LaLiga y los operadores españoles durante los partidos, que se lleva por delante a
+  `supabase.co`. Afecta a web y móvil (los dos hablan directamente con `supabase.co`). Solución de
+  fondo pendiente de decidir: dominio personalizado de Supabase (complemento de pago, p. ej. `api.archivum.es`)
 
 ### Flujo de facturación
 
