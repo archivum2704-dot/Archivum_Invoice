@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createClient as createAdminClient } from '@supabase/supabase-js'
 import { getStripe } from '@/lib/stripe'
+import { serverError } from '@/lib/api-errors'
 
 function getAdmin() {
   return createAdminClient(
@@ -62,7 +63,6 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ ok: true, method: 'stripe' })
   } catch (err) {
-    console.error('[billing/cancel]', err)
-    return NextResponse.json({ error: 'server_error', detail: String(err) }, { status: 500 })
+    return serverError('billing/cancel', err)
   }
 }

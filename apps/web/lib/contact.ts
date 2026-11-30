@@ -1,10 +1,19 @@
 /**
- * Correo de contacto de Archivum que se muestra en la aplicación (soporte,
- * contratar complementos, errores). Un solo sitio: si se crea un buzón nuevo
- * (p. ej. soporte@archivum.es), se cambia aquí. En el móvil el correo va en
- * los textos de apps/mobile/locales/*.json (borrado de cuenta).
+ * Correos de contacto de Archivum que se muestran en la aplicación. Un solo
+ * sitio: si cambia un buzón, se cambia aquí. En el móvil van en los textos de
+ * apps/mobile/locales/*.json (borrado de cuenta).
  *
- * No afecta a los textos legales (lib/legal/*.ts), que salen de los .docx del
- * abogado, ni al remitente de los correos automáticos (RESEND_FROM en Vercel).
+ *   SUPPORT_EMAIL  dudas y problemas de uso (errores, borrar la cuenta…)
+ *   ADMIN_EMAIL    planes, complementos, facturación de la suscripción y los
+ *                  avisos internos (cuentas borradas)
+ *
+ * Buzones de Zoho Mail (ver CLAUDE.md, 30 nov). No afecta a los textos legales
+ * (lib/legal/*.ts), que salen de los .docx del abogado y dicen
+ * facturas@archivum.es, ni al remitente de los correos automáticos
+ * (RESEND_FROM en Vercel).
  */
-export const CONTACT_EMAIL = 'facturas@archivum.es'
+export const SUPPORT_EMAIL = 'soporte@archivum.es'
+export const ADMIN_EMAIL = 'administrativo@archivum.es'
+
+/** Contacto general por defecto: soporte. */
+export const CONTACT_EMAIL = SUPPORT_EMAIL

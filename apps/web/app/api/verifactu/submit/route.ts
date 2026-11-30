@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getApiClient } from '@/lib/supabase/api-auth'
 import { submitPendingForOrg, adminClient } from '@/lib/verifactu-submit'
+import { serverError } from '@/lib/api-errors'
 
 export const runtime = 'nodejs'
 // The AEAT can be slow, and a submission carries up to 100 records.
@@ -40,7 +41,6 @@ export async function POST(req: NextRequest) {
     const outcome = await submitPendingForOrg(orgId, { invoiceId })
     return NextResponse.json({ success: !outcome.error, ...outcome })
   } catch (err) {
-    console.error('[verifactu/submit] error:', err)
-    return NextResponse.json({ error: 'server_error', detail: String(err) }, { status: 500 })
+    return serverError('verifactu/submit', err)
   }
 }

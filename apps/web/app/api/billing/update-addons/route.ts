@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createClient as createAdminClient } from '@supabase/supabase-js'
-import { getIvaTaxRateId, subscriptionHasIva } from '@/lib/stripe-tax'
+import { getIvaTaxRateId } from '@/lib/stripe-tax'
 import { getStripe, PRICES } from '@/lib/stripe'
+import { serverError } from '@/lib/api-errors'
 
 export async function POST(req: NextRequest) {
   try {
@@ -94,13 +95,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true, changed: false })
     }
 
-    // A new add-on line gets IVA when the subscription already pays it.
-    // Subscriptions from before 3 Nov 2026 were sold without IVA and are left
-    // as they were until that is decided (lib/stripe-tax.ts).
-    if (subscriptionHasIva(sub)) {
-      const iva = await getIvaTaxRateId(stripe)
-      for (const it of items) if (it.price) it.tax_rates = [iva]
-    }
+    // IVA del 21 % en toda línea nueva (desde el 1 dic 2026, para todo el
+    // mundo; las suscripciones antiguas lo reciben con /api/admin/apply-iva).
+    const iva = await getIvaTaxRateId(stripe)
+    for (const it of items) if (it.price) it.tax_rates = [iva]
 
     // error_if_incomplete: if the card is declined, Stripe rolls the change
     // back. Without it the new quantity stuck even unpaid, and the webhook
@@ -123,7 +121,6 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ ok: true, changed: true })
   } catch (err) {
-    console.error('[billing/update-addons]', err)
-    return NextResponse.json({ error: 'server_error', detail: String(err) }, { status: 500 })
+    return serverError('billing/update-addons', err)
   }
 }

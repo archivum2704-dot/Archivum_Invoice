@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getApiClient } from '@/lib/supabase/api-auth'
 import { issueInvoice, IssueError } from '@/lib/invoice-issue'
 import { dueDateFromTerms } from '@/lib/payment-methods'
+import { serverError } from '@/lib/api-errors'
 
 /**
  * Turn a delivery note into a real Verifactu invoice.
@@ -82,7 +83,6 @@ export async function POST(req: NextRequest) {
     if (err instanceof IssueError) {
       return NextResponse.json({ error: err.message, detail: err.detail }, { status: err.status })
     }
-    console.error('[quotes/convert] error:', err)
-    return NextResponse.json({ error: 'server_error', detail: String(err) }, { status: 500 })
+    return serverError('quotes/convert', err)
   }
 }

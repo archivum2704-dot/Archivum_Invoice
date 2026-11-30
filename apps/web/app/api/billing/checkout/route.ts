@@ -6,6 +6,7 @@ import { getIvaTaxRateId } from '@/lib/stripe-tax'
 import { getStripe, PRICES } from '@/lib/stripe'
 import { TRIAL_DAYS, isTrialAvailable, type PlanId } from '@/lib/pricing'
 import { getBillingStore } from '@/lib/store-billing-server'
+import { serverError } from '@/lib/api-errors'
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://archivum2704-dot.vercel.app'
 
@@ -163,7 +164,6 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ url: session.url })
   } catch (err) {
-    console.error('[billing/checkout]', err)
-    return NextResponse.json({ error: 'server_error', detail: String(err) }, { status: 500 })
+    return serverError('billing/checkout', err)
   }
 }

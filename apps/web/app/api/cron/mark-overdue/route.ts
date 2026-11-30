@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { createClient } from "@/lib/supabase/server"
 import { cronRequestIsAuthorised } from "@/lib/cron-auth"
+import { purgeDeletedOrganizations } from "@/lib/org-purge"
 
 /**
  * GET /api/cron/mark-overdue
@@ -11,6 +12,9 @@ import { cronRequestIsAuthorised } from "@/lib/cron-auth"
  * Protected by CRON_SECRET env var — Vercel automatically sends
  * Authorization: Bearer <CRON_SECRET> from its infrastructure.
  */
+// Vercel Hobby caps this at 60 seconds (a higher value fails the build).
+export const maxDuration = 60
+
 export async function GET(request: Request) {
   if (!cronRequestIsAuthorised(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
@@ -49,14 +53,22 @@ export async function GET(request: Request) {
     const trialsEnded = expired?.length ?? 0
     if (trialsEnded) console.log(`[mark-overdue] ${trialsEnded} free trials ended → free plan`)
 
+    // Organizations of deleted accounts whose 15 days have passed: emptied
+    // except for the fiscal records (lib/org-purge.ts). Here too because
+    // Hobby allows only two cron jobs. A failure must not fail the cron.
+    const purge = await purgeDeletedOrganizations(supabase as any)
+      .catch(err => { console.error("[mark-overdue] org purge:", err); return { purged: 0, problems: 1 } })
+
     return NextResponse.json({
       ok: true,
       date: today,
       markedOverdue: count,
       trialsEnded,
+      organizationsPurged: purge.purged,
+      purgeProblems: purge.problems,
     })
   } catch (err: any) {
     console.error("[mark-overdue] Error:", err)
-    return NextResponse.json({ error: err.message ?? "Unknown error" }, { status: 500 })
+    return NextResponse.json({ error: "server_error" }, { status: 500 })
   }
 }

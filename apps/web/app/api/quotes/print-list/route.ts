@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getApiClient } from '@/lib/supabase/api-auth'
 import { buildQuoteListPdf } from '@/lib/quote-list-pdf'
+import { serverError } from '@/lib/api-errors'
 
 /**
  * A printable checklist of several pedidos/albaranes — to review by hand
@@ -56,7 +57,6 @@ export async function POST(req: NextRequest) {
       },
     })
   } catch (err) {
-    console.error('[quotes/print-list] error:', err)
-    return NextResponse.json({ error: 'server_error', detail: String(err) }, { status: 500 })
+    return serverError('quotes/print-list', err)
   }
 }

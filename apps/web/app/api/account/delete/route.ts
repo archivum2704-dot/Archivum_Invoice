@@ -4,7 +4,7 @@ import { Resend } from 'resend'
 import { getApiClient } from '@/lib/supabase/api-auth'
 import { getStripe } from '@/lib/stripe'
 import { sendWithRetry } from '@/lib/resend-send'
-import { CONTACT_EMAIL } from '@/lib/contact'
+import { ADMIN_EMAIL } from '@/lib/contact'
 import {
   ACCOUNT_DELETION_CONFIRM_WORD,
   ORG_DATA_RETENTION_DAYS,
@@ -22,10 +22,9 @@ import {
  *   NULL) pero no se borra: es de la organización, no suyo.
  * - Una organización de la que es el único miembro deja de tener a nadie que
  *   la use: se cancela su suscripción y se marca para borrar a los
- *   ORG_DATA_RETENTION_DAYS días, como al cancelar. No existe todavía un
- *   proceso que la borre sola al llegar la fecha, así que se avisa por correo
- *   a Archivum para hacerlo a mano. Las facturas emitidas no se pueden borrar
- *   (protect_issued_invoice) y la ley obliga a conservarlas.
+ *   ORG_DATA_RETENTION_DAYS días. Al llegar la fecha la vacía el cron diario
+ *   (lib/org-purge.ts, desde el 1 de diciembre de 2026), salvo las facturas
+ *   emitidas y los registros VERI*FACTU, que la ley obliga a conservar.
  * - Si es el único propietario de una organización con más miembros, se
  *   rechaza: borrarla les quitaría el acceso a ellos, y dejarla sin
  *   propietario no la puede gestionar nadie. Primero tiene que nombrar a otro.
@@ -40,7 +39,7 @@ function getAdmin() {
 }
 
 const FROM_EMAIL = process.env.RESEND_FROM ?? 'onboarding@resend.dev'
-const NOTIFY_EMAIL = CONTACT_EMAIL
+const NOTIFY_EMAIL = ADMIN_EMAIL
 
 type Membership = { organization_id: string; role: string }
 
@@ -187,8 +186,8 @@ async function notify(email: string | null, userId: string, orgNames: string[], 
               `Era el único miembro de estas organizaciones. Su suscripción se ha cancelado y quedan marcadas para borrar el ${date}:`,
               ...orgIds.map((id, i) => `- ${orgNames[i]} (${id})`),
               '',
-              'No hay un proceso automático que las borre: hay que hacerlo a mano con apps/web/scripts/reset-org-data/.',
-              'Las facturas emitidas no se borran: la normativa obliga a conservarlas.',
+              'Se borrarán solas ese día (cron diario); llegará otro aviso cuando ocurra.',
+              'Las facturas emitidas y los registros VERI*FACTU no se borran: la normativa obliga a conservarlos.',
             ].join('\n')
           : 'No era el único miembro de ninguna organización; no hay nada más que borrar.',
       ].join('\n'),

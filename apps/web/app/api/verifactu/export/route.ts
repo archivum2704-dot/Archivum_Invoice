@@ -3,6 +3,7 @@ import { getApiClient } from '@/lib/supabase/api-auth'
 import { adminClient } from '@/lib/verifactu-submit'
 import { recordEvent, EVENT_TYPES } from '@/lib/verifactu-events'
 import { registroAltaXml, registroAnulacionXml } from '@/lib/verifactu-xml'
+import { serverError } from '@/lib/api-errors'
 
 export const runtime = 'nodejs'
 // Vercel Hobby caps this at 60 seconds; anything higher fails the build, not
@@ -138,7 +139,6 @@ export async function GET(req: NextRequest) {
       },
     })
   } catch (err) {
-    console.error('[verifactu/export] error:', err)
-    return NextResponse.json({ error: 'server_error', detail: String(err) }, { status: 500 })
+    return serverError('verifactu/export', err)
   }
 }

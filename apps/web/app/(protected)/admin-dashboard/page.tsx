@@ -726,6 +726,81 @@ function UsersTab({ users, onRefresh }: { users: AdminUser[]; onRefresh: () => v
   )
 }
 
+// ── IVA para suscripciones antiguas ───────────────────────────────────────────
+
+type IvaPending = { subscriptionId: string; status: string; customerEmail: string | null; organization: string | null; nextChargeAt: string | null }
+
+function IvaPanel() {
+  const [pending, setPending] = useState<IvaPending[] | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState<string | null>(null)
+
+  async function load() {
+    setBusy(true); setMsg(null)
+    const res = await fetch('/api/admin/apply-iva')
+    const json = await res.json().catch(() => ({}))
+    setBusy(false)
+    if (!res.ok) { setMsg('No se pudo consultar Stripe.'); return }
+    setPending(json.pending ?? [])
+  }
+
+  async function apply() {
+    if (!pending?.length) return
+    if (!confirm(`Se añadirá el IVA del 21 % a ${pending.length} suscripción(es) a partir de su próxima renovación. ¿Has avisado ya a esos clientes?`)) return
+    setBusy(true); setMsg(null)
+    const res = await fetch('/api/admin/apply-iva', { method: 'POST' })
+    const json = await res.json().catch(() => ({}))
+    setBusy(false)
+    if (!res.ok) { setMsg('No se pudo aplicar.'); return }
+    setMsg(`IVA aplicado a ${json.applied} suscripción(es).${json.failed?.length ? ` Fallaron ${json.failed.length}.` : ''}`)
+    await load()
+  }
+
+  return (
+    <div className="bg-card border border-border rounded-xl p-4 mb-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-foreground">IVA en suscripciones antiguas</p>
+          <p className="text-xs text-muted-foreground mt-1 max-w-xl">
+            Las contratadas antes del 3 de noviembre se cobran sin IVA. Aplicarlo suma el 21 % desde la
+            próxima renovación de cada una (no se recalcula lo ya pagado). Avisa antes a los clientes de la lista.
+          </p>
+        </div>
+        <div className="flex gap-2 shrink-0">
+          <button onClick={load} disabled={busy} className="px-3 py-1.5 text-xs font-medium border border-border rounded-lg hover:bg-muted disabled:opacity-50">
+            {pending ? 'Actualizar' : 'Ver afectadas'}
+          </button>
+          {!!pending?.length && (
+            <button onClick={apply} disabled={busy} className="px-3 py-1.5 text-xs font-medium bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:opacity-50">
+              Aplicar IVA a {pending.length}
+            </button>
+          )}
+        </div>
+      </div>
+      {msg && <p className="text-xs text-foreground mt-3">{msg}</p>}
+      {pending && (pending.length === 0
+        ? <p className="text-xs text-muted-foreground mt-3">Todas las suscripciones activas llevan ya el IVA.</p>
+        : (
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full text-xs">
+              <thead><tr className="text-left text-muted-foreground"><th className="py-1 pr-3 font-medium">Organización</th><th className="py-1 pr-3 font-medium">Correo</th><th className="py-1 pr-3 font-medium">Estado</th><th className="py-1 font-medium">Próximo cobro</th></tr></thead>
+              <tbody>
+                {pending.map(p => (
+                  <tr key={p.subscriptionId} className="border-t border-border">
+                    <td className="py-1.5 pr-3">{p.organization ?? '—'}</td>
+                    <td className="py-1.5 pr-3">{p.customerEmail ?? '—'}</td>
+                    <td className="py-1.5 pr-3">{p.status}</td>
+                    <td className="py-1.5">{fmt(p.nextChargeAt)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ))}
+    </div>
+  )
+}
+
 // ── Billing Tab ───────────────────────────────────────────────────────────────
 
 function BillingTab({ orgs }: { orgs: AdminOrg[] }) {
@@ -749,6 +824,7 @@ function BillingTab({ orgs }: { orgs: AdminOrg[] }) {
 
   return (
     <>
+      <IvaPanel />
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         {[
           { label: 'MRR estimado', value: `${totalMRR.toFixed(2)} €` },

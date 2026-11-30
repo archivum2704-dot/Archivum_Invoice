@@ -11,7 +11,7 @@ import { TutorialModal, resetTutorial } from "@/components/tutorial-modal"
 import { TutorialHelpButton } from "@/components/tutorial-help-button"
 import { CancellationModal } from "@/components/cancellation-modal"
 import { PLANS, ADDONS, type PlanId } from "@/lib/pricing"
-import { CONTACT_EMAIL } from '@/lib/contact'
+import { ADMIN_EMAIL, SUPPORT_EMAIL } from '@/lib/contact'
 
 // ── Access code card ──────────────────────────────────────────────────────────
 function AccessCodeCard({ code }: { code: string }) {
@@ -408,7 +408,7 @@ export function SettingsView() {
                             <p className="text-xs text-muted-foreground mt-0.5">{p.docsPerMonth.toLocaleString("es-ES")} docs/mes · {p.priceLabel}{p.price > 0 ? "/mes" : ""}</p>
                           </div>
                           <a
-                            href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Quiero mejorar al plan ${p.name}`)}`}
+                            href={`mailto:${ADMIN_EMAIL}?subject=${encodeURIComponent(`Quiero mejorar al plan ${p.name}`)}`}
                             className="shrink-0 px-3 py-1.5 text-xs font-medium bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors"
                           >
                             Mejorar
@@ -437,7 +437,7 @@ export function SettingsView() {
                       ))}
                     </div>
                     <div className="px-4 py-2.5 bg-muted/20 border-t border-border">
-                      <p className="text-xs text-muted-foreground">Para adquirir complementos, contacta con <a href={`mailto:${CONTACT_EMAIL}`} className="text-primary hover:underline">{CONTACT_EMAIL}</a></p>
+                      <p className="text-xs text-muted-foreground">Para adquirir complementos, contacta con <a href={`mailto:${ADMIN_EMAIL}`} className="text-primary hover:underline">{ADMIN_EMAIL}</a></p>
                     </div>
                   </div>
                 )}
@@ -450,7 +450,7 @@ export function SettingsView() {
           )}
         </Section>
 
-        <Section title="Ayuda" description="Aprende cómo aprovechar Archivum al máximo.">
+        <Section title="Ayuda" description="Aprende cómo aprovechar Archivum al máximo o escríbenos.">
           <button
             type="button"
             onClick={() => { resetTutorial(); setTutorialOpen(true); }}
@@ -465,6 +465,22 @@ export function SettingsView() {
             </div>
             <HelpCircle className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
           </button>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <a href={`mailto:${SUPPORT_EMAIL}`} className="flex items-center gap-3 bg-card border border-border rounded-xl px-4 py-3 hover:bg-muted transition-colors min-w-0">
+              <Mail className="w-4 h-4 text-muted-foreground shrink-0" />
+              <span className="min-w-0">
+                <span className="block text-sm font-medium text-foreground">Soporte</span>
+                <span className="block text-xs text-muted-foreground truncate">{SUPPORT_EMAIL} · dudas y problemas de uso</span>
+              </span>
+            </a>
+            <a href={`mailto:${ADMIN_EMAIL}`} className="flex items-center gap-3 bg-card border border-border rounded-xl px-4 py-3 hover:bg-muted transition-colors min-w-0">
+              <Mail className="w-4 h-4 text-muted-foreground shrink-0" />
+              <span className="min-w-0">
+                <span className="block text-sm font-medium text-foreground">Administración</span>
+                <span className="block text-xs text-muted-foreground truncate">{ADMIN_EMAIL} · planes y facturación</span>
+              </span>
+            </a>
+          </div>
         </Section>
 
         {/* Two-factor is per-user, not per-org — same as the tutorial above —

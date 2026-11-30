@@ -5,6 +5,7 @@ import { getApiClient } from '@/lib/supabase/api-auth'
 import { renderDocument, type DocKind } from '@/lib/document-render'
 import { buildDocumentEmail, buildDocumentSubject } from '@/lib/document-email'
 import { checkEmailLimit, logEmailSent } from '@/lib/email-limit'
+import { serverError } from '@/lib/api-errors'
 
 export const runtime = 'nodejs'
 
@@ -102,7 +103,6 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ success: true, to: recipient, sentAt })
   } catch (err) {
-    console.error('[documents/email] error:', err)
-    return NextResponse.json({ error: 'server_error', detail: String(err) }, { status: 500 })
+    return serverError('documents/email', err)
   }
 }

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getApiClient } from '@/lib/supabase/api-auth'
 import { DEFAULT_CURRENCY, isValidCurrency, needsExchangeRate } from '@/lib/currency'
 import { isPaymentMethod } from '@/lib/payment-methods'
+import { serverError } from '@/lib/api-errors'
 
 const round2 = (n: number) => Math.round(n * 100) / 100
 
@@ -129,7 +130,6 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ success: true, id: invoice.id })
   } catch (err) {
-    console.error('[invoices/draft] error:', err)
-    return NextResponse.json({ error: 'server_error', detail: String(err) }, { status: 500 })
+    return serverError('invoices/draft', err)
   }
 }

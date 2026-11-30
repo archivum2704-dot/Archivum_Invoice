@@ -9,6 +9,7 @@ import {
 import { Logo } from "@/components/logo"
 import { CookieSettingsLink } from "@/components/cookie-banner"
 import { LumenCredit } from "@/components/lumen-credit"
+import { ADMIN_EMAIL, SUPPORT_EMAIL } from "@/lib/contact"
 import { PLANS, ADDONS, PRICING_FAQ, TRIAL_DAYS } from "@/lib/pricing"
 
 const TRIAL = TRIAL_DAYS.pro
@@ -763,6 +764,11 @@ export function LandingPage() {
           <div className="flex flex-col items-center gap-2 lg:items-start">
             <Logo size={26} textClassName="text-lp-navy text-sm font-extrabold tracking-[-0.03em]" />
             <p>Una gestión más sencilla para pequeños negocios.</p>
+            <p className="text-center lg:text-left">
+              Soporte: <a href={`mailto:${SUPPORT_EMAIL}`} className="underline-offset-2 hover:text-foreground hover:underline">{SUPPORT_EMAIL}</a>
+              <span className="mx-1.5" aria-hidden>·</span>
+              Administración: <a href={`mailto:${ADMIN_EMAIL}`} className="underline-offset-2 hover:text-foreground hover:underline">{ADMIN_EMAIL}</a>
+            </p>
           </div>
           <div className="flex flex-wrap justify-center gap-x-5 gap-y-2">
             {/* LSSI art. 10: el aviso legal tiene que estar a un clic desde la web. */}
