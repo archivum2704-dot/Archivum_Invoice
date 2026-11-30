@@ -43,5 +43,8 @@ export async function getIvaTaxRateId(stripe: Stripe): Promise<string> {
 /** Whether a subscription is already being charged IVA (new subscriptions are). */
 export function subscriptionHasIva(sub: Stripe.Subscription): boolean {
   if (sub.default_tax_rates?.length) return true
-  return sub.items.data.some(i => (i.tax_rates?.length ?? 0) > 0)
+  // Todas las líneas, no alguna: una suscripción antigua a la que después se
+  // le añadió un usuario extra o un bono lleva IVA en esa línea, pero el plan
+  // sigue sin él.
+  return sub.items.data.length > 0 && sub.items.data.every(i => (i.tax_rates?.length ?? 0) > 0)
 }

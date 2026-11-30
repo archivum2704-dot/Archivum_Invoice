@@ -734,6 +734,7 @@ function IvaPanel() {
   const [pending, setPending] = useState<IvaPending[] | null>(null)
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<string | null>(null)
+  const [checked, setChecked] = useState<{ count: number; livemode: boolean | null } | null>(null)
 
   async function load() {
     setBusy(true); setMsg(null)
@@ -742,6 +743,7 @@ function IvaPanel() {
     setBusy(false)
     if (!res.ok) { setMsg('No se pudo consultar Stripe.'); return }
     setPending(json.pending ?? [])
+    setChecked({ count: json.checked ?? 0, livemode: json.livemode ?? null })
   }
 
   async function apply() {
@@ -779,7 +781,11 @@ function IvaPanel() {
       </div>
       {msg && <p className="text-xs text-foreground mt-3">{msg}</p>}
       {pending && (pending.length === 0
-        ? <p className="text-xs text-muted-foreground mt-3">Todas las suscripciones activas llevan ya el IVA.</p>
+        ? <p className="text-xs text-muted-foreground mt-3">
+            {!checked?.count
+              ? 'No hay ninguna suscripción activa, en prueba o con pago pendiente en Stripe: no hay nada que aplicar.'
+              : `Revisadas ${checked.count} suscripción(es)${checked.livemode === false ? ' (Stripe en modo de pruebas)' : ''}: todas llevan ya el IVA en todas sus líneas.`}
+          </p>
         : (
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-xs">
