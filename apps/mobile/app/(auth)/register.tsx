@@ -34,7 +34,7 @@ export default function RegisterScreen() {
   const handleRegister = async () => {
     if (password !== confirm) { setError(t("register.errorMismatch")); return; }
     if (password.length < 8)  { setError(t("register.errorMinLength")); return; }
-    if (!acceptsLegal) { setError("Para crear la cuenta tienes que aceptar el Aviso legal y las condiciones."); return; }
+    if (!acceptsLegal) { setError("Para crear la cuenta tienes que aceptar los Términos y condiciones de uso."); return; }
     setLoading(true);
     setError(null);
     const err = await signUp(email.trim(), password, firstName.trim(), lastName.trim(), marketing);

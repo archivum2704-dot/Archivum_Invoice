@@ -1,5 +1,5 @@
-"""Genera lib/legal/aviso-legal.ts y encargo-tratamiento.ts desde los .docx
-aprobados por el abogado (docs/legal/). Los cambios marcados se toman como
+"""Genera los textos legales de lib/legal/ (encargo del tratamiento, términos,
+privacidad y declaración responsable) desde los .docx del abogado (docs/legal/). Los cambios marcados se toman como
 aceptados y se omiten las notas «[PENDIENTE…]».
 
     pip install lxml && python3 apps/web/scripts/legal/generate.py
@@ -62,13 +62,36 @@ def emit(name, arts, out, header):
         f.write("\n")
 
 NOTE = "[PENDIENTE"
-aviso = build(os.path.join(ROOT, 'docs/legal/aviso-legal-condiciones.docx'), skip_from='ANEXO II', drop=(NOTE,))
+# El aviso legal del 3 de noviembre (docs/legal/aviso-legal-condiciones*.docx)
+# lo sustituyen desde el 30 de noviembre los términos de abajo; ya no se genera.
 dpa = build(os.path.join(ROOT, 'docs/legal/contrato-encargo-tratamiento.docx'), skip_from='FIRMA DE LAS PARTES', drop=(NOTE,), is_heading=dpa_heading)
 H = lambda what: f"""// Generado desde el documento aprobado por el abogado (versión con los
 // cambios del 2 de noviembre de 2026 aceptados). No editar a mano: si cambia
 // el texto, se cambia el .docx y se vuelve a generar. {what}
 """
-emit('AVISO_LEGAL', aviso, os.path.join(ROOT, 'apps/web/lib/legal/aviso-legal.ts'), H('Sin los anexos II y III, que son instrucciones internas (información previa al pago y textos de las casillas).'))
 emit('ENCARGO_TRATAMIENTO', dpa, os.path.join(ROOT, 'apps/web/lib/legal/encargo-tratamiento.ts'), H('Sin el bloque de firmas: se acepta electrónicamente.'))
-for n, a in (('aviso', aviso), ('dpa', dpa)):
+for n, a in (('dpa', dpa),):
     print(n, len(a), 'artículos'); print('  ', [x['heading'][:40] for x in a][:6], '...', [x['heading'][:40] for x in a][-4:])
+
+# ── Textos del 23 de noviembre de 2026 (términos, privacidad y declaración) ──
+# La política de cookies del mismo día está en docs/legal/ pero NO se publica:
+# dice que no hay Google Analytics ni aviso de consentimiento, y los hay desde
+# el 25 de noviembre. Se espera a que el abogado la actualice.
+def numbered_heading(t, b):
+    return b and '\n' not in t and bool(re.match(r'^(\d+\.|[a-h]\)) ', t))
+def decl_heading(t, b):
+    return b and '\n' not in t and (bool(re.match(r'^\d+\. ', t)) or (t.upper() == t and len(t) < 40))
+H2 = lambda what: f"""// Generado desde el documento del abogado del 23 de noviembre de 2026
+// (docs/legal/). No editar a mano: si cambia el texto, se cambia el .docx y se
+// vuelve a generar. {what}
+"""
+terminos = build(os.path.join(ROOT, 'docs/legal/terminos-condiciones-2026-11-23.docx'), is_heading=numbered_heading)
+privacidad = build(os.path.join(ROOT, 'docs/legal/politica-privacidad-2026-11-23.docx'), is_heading=numbered_heading,
+                   drop=('Última actualización: 23/11/2026',), title_lines=1)
+declaracion = build(os.path.join(ROOT, 'docs/legal/declaracion-responsable-2026-11-23.docx'), is_heading=decl_heading,
+                    drop=('Firma: ____',))
+emit('TERMINOS', terminos, os.path.join(ROOT, 'apps/web/lib/legal/terminos.ts'), H2(''))
+emit('PRIVACIDAD', privacidad, os.path.join(ROOT, 'apps/web/lib/legal/privacidad.ts'), H2('Sin el pie con los datos del responsable, que repite el apartado 1.'))
+emit('DECLARACION_RESPONSABLE', declaracion, os.path.join(ROOT, 'apps/web/lib/legal/declaracion-responsable.ts'), H2('Sin las líneas de firma en blanco.'))
+for n, a in (('terminos', terminos), ('privacidad', privacidad), ('declaracion', declaracion)):
+    print(n, len(a), 'artículos'); print('  ', [x['heading'][:40] for x in a])

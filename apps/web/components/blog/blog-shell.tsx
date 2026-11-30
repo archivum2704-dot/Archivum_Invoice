@@ -26,7 +26,7 @@ export function BlogShell({ children }: { children: React.ReactNode }) {
           <p>© {new Date().getFullYear()} Archivum. Facturación y documentos para autónomos y pequeños negocios.</p>
           <div className="flex flex-wrap justify-center gap-x-5 gap-y-2">
             <Link href="/" className="hover:text-lp-navy">Inicio</Link>
-            <Link href="/terminos" className="hover:text-lp-navy">Aviso legal</Link>
+            <Link href="/terminos" className="hover:text-lp-navy">Términos y condiciones</Link>
             <Link href="/privacidad" className="hover:text-lp-navy">Privacidad</Link>
             <Link href="/cookies" className="hover:text-lp-navy">Cookies</Link>
           </div>

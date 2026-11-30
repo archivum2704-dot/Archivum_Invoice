@@ -575,7 +575,7 @@ export function SettingsView() {
             "don't leave it undiscoverable" fix applied to VERI*FACTU above. */}
         <Section
           title="Legal"
-          description="Política de privacidad, cookies, aviso legal y contrato de encargo del tratamiento."
+          description="Política de privacidad, cookies, términos y condiciones y contrato de encargo del tratamiento."
         >
           <div className="space-y-3">
             <Link
@@ -604,7 +604,7 @@ export function SettingsView() {
             >
               <span className="flex items-center gap-2.5 min-w-0">
                 <FileText className="w-4 h-4 text-muted-foreground shrink-0" />
-                <span className="block text-sm font-medium text-foreground">Aviso legal y condiciones</span>
+                <span className="block text-sm font-medium text-foreground">Términos y condiciones</span>
               </span>
               <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
             </Link>
