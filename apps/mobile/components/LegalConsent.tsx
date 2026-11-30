@@ -6,7 +6,7 @@ import { radius } from "@/lib/radius";
 import { APP_URL } from "@/lib/config";
 
 /**
- * Casillas de aceptación (aviso legal, anexo III), igual que en la web
+ * Casillas de aceptación (términos y condiciones), igual que en la web
  * (components/legal-consent.tsx). Ninguna premarcada; la comercial, aparte.
  */
 function Box({ checked, onPress, children }: { checked: boolean; onPress: () => void; children: React.ReactNode }) {
@@ -33,7 +33,7 @@ export function LegalConsentCheckbox({ checked, onChange }: { checked: boolean; 
   return (
     <Box checked={checked} onPress={() => onChange(!checked)}>
       <Text style={{ fontFamily: fonts.regular, fontSize: 12, color: C.muted, lineHeight: 18 }}>
-        He leído y acepto el {link("/terminos", "Aviso legal y las Condiciones de uso y de contratación")} y
+        He leído y acepto los {link("/terminos", "Términos y condiciones de uso")} y
         el {link("/encargo-tratamiento", "Contrato de encargo del tratamiento")}, y he leído
         la {link("/privacidad", "Política de privacidad")}.
       </Text>

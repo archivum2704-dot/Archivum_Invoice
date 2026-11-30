@@ -44,8 +44,8 @@ export function LegalAcceptanceGate() {
         <View style={{ backgroundColor: C.surface, borderRadius: radius.xl, padding: spacing.xl, gap: spacing.md }}>
           <Text style={{ fontFamily: fonts.bold, fontSize: 17, color: C.text }}>Condiciones de Archivum</Text>
           <Text style={{ fontFamily: fonts.regular, fontSize: 13, color: C.muted, lineHeight: 19 }}>
-            Hemos publicado el Aviso legal, las Condiciones de uso y de contratación y el Contrato de encargo
-            del tratamiento de datos. Para seguir usando Archivum tienes que aceptarlos.
+            Hemos actualizado los Términos y condiciones de uso y la Política de privacidad. Para seguir usando
+            Archivum tienes que aceptar los términos y el Contrato de encargo del tratamiento de datos.
           </Text>
           <LegalConsentCheckbox checked={checked} onChange={setChecked} />
           {!!error && <Text style={{ fontFamily: fonts.regular, fontSize: 12, color: C.red }}>{error}</Text>}

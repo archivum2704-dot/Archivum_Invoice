@@ -59,6 +59,17 @@ const CONFORMIDAD =
   'de la Agencia Estatal de Administración Tributaria para todo aquello que complete las ' +
   'especificaciones de dicha orden.'
 
+/** Datos de la declaración firmada el 23 de noviembre de 2026. */
+export const SIGNED = {
+  name: 'ARCHIVUM.VV, S.C.',
+  nif: 'J93941003',
+  address: 'C/ Bajada al Molino, 10 – 3.º A, 09400 Aranda de Duero (Burgos, España)',
+  email: 'facturas@archivum.es',
+  website: 'https://www.archivum.es',
+  place: 'Aranda de Duero',
+  date: '23 de noviembre de 2026',
+}
+
 export function declaracionResponsable(): DeclaracionResponsable {
   const env = (k: string) => process.env[k]?.trim() || null
 
@@ -66,13 +77,17 @@ export function declaracionResponsable(): DeclaracionResponsable {
   const id = process.env.VERIFACTU_SYSTEM_ID ?? 'AR'
   const version = process.env.VERIFACTU_SYSTEM_VERSION ?? '1.0'
 
-  const nombreRazon = env('VERIFACTU_PRODUCER_NAME')
-  const nif = env('VERIFACTU_PRODUCER_NIF')
-  const address = env('VERIFACTU_PRODUCER_ADDRESS')
-  const email = env('VERIFACTU_PRODUCER_EMAIL')
-  const website = env('VERIFACTU_PRODUCER_WEBSITE')
-  const place = env('VERIFACTU_DECLARATION_PLACE')
-  const date = env('VERIFACTU_DECLARATION_DATE')
+  // Los valores por defecto son los de la declaración firmada el 23 de
+  // noviembre de 2026 (docs/legal/declaracion-responsable-2026-11-23.docx,
+  // texto en lib/legal/declaracion-responsable.ts). Las variables de entorno
+  // solo hacen falta para cambiarlos (p. ej. con el NIF definitivo).
+  const nombreRazon = env('VERIFACTU_PRODUCER_NAME') ?? SIGNED.name
+  const nif = env('VERIFACTU_PRODUCER_NIF') ?? SIGNED.nif
+  const address = env('VERIFACTU_PRODUCER_ADDRESS') ?? SIGNED.address
+  const email = env('VERIFACTU_PRODUCER_EMAIL') ?? SIGNED.email
+  const website = env('VERIFACTU_PRODUCER_WEBSITE') ?? SIGNED.website
+  const place = env('VERIFACTU_DECLARATION_PLACE') ?? SIGNED.place
+  const date = env('VERIFACTU_DECLARATION_DATE') ?? SIGNED.date
 
   const missing: string[] = []
   if (!nombreRazon) missing.push('Razón social del productor (1.h)')
@@ -80,9 +95,10 @@ export function declaracionResponsable(): DeclaracionResponsable {
   if (!address) missing.push('Dirección postal del productor (1.j)')
   if (!place || !date) missing.push('Lugar y fecha de la firma (1.l)')
 
-  // A declaration is only issued when someone has decided it is, and that
-  // decision belongs to whoever signs it — never to a default value.
-  const issued = process.env.VERIFACTU_DECLARATION_ISSUED === 'true' && missing.length === 0
+  // Emitida: las dos socias la firmaron el 23 de noviembre de 2026. Se puede
+  // retirar poniendo VERIFACTU_DECLARATION_ISSUED=false (p. ej. al sacar una
+  // versión nueva del sistema que aún no tenga la suya).
+  const issued = process.env.VERIFACTU_DECLARATION_ISSUED !== 'false' && missing.length === 0
 
   const fields: DeclaracionField[] = [
     {

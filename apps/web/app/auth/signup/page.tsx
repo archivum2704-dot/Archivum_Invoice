@@ -47,7 +47,7 @@ export default function SignupPage() {
       return
     }
     if (!acceptsLegal) {
-      setError('Para crear la cuenta tienes que aceptar el Aviso legal y las condiciones.')
+      setError('Para crear la cuenta tienes que aceptar los Términos y condiciones de uso.')
       setLoading(false)
       return
     }

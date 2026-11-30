@@ -51,8 +51,8 @@ export function LegalAcceptanceGate() {
           <div>
             <h2 className="text-base font-semibold text-foreground">Condiciones de Archivum</h2>
             <p className="text-sm text-muted-foreground mt-1">
-              Hemos publicado el Aviso legal, las Condiciones de uso y de contratación y el Contrato de encargo
-              del tratamiento de datos. Para seguir usando Archivum tienes que aceptarlos.
+              Hemos actualizado los Términos y condiciones de uso y la Política de privacidad. Para seguir usando
+              Archivum tienes que aceptar los términos y el Contrato de encargo del tratamiento de datos.
             </p>
           </div>
         </div>

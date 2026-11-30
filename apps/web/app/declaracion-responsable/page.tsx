@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import { ShieldCheck, AlertTriangle, ArrowLeft } from 'lucide-react'
-import { declaracionResponsable, type DeclaracionField } from '@/lib/declaracion-responsable'
+import { declaracionResponsable, SIGNED, type DeclaracionField } from '@/lib/declaracion-responsable'
+import { DECLARACION_RESPONSABLE } from '@/lib/legal/declaracion-responsable'
+import { LegalBlockView } from '@/components/legal-document'
 
 export const metadata = {
   title: 'Declaración responsable · Archivum',
@@ -15,8 +17,10 @@ export const metadata = {
  * out putting it behind a login, since someone deciding whether to buy has no
  * account yet.
  *
- * Laid out in the AEAT's numbered sections so it reads as the form they
- * publish, not as a page that happens to contain the same facts.
+ * First the declaration as signed on 23 November 2026 (generated from
+ * docs/legal/declaracion-responsable-2026-11-23.docx), then the same facts in
+ * the AEAT's numbered sections, so whoever checks it also finds the form they
+ * publish.
  */
 export default function DeclaracionResponsablePage() {
   const d = declaracionResponsable()
@@ -64,7 +68,31 @@ export default function DeclaracionResponsablePage() {
           </div>
         )}
 
-        <div className="mt-8 space-y-4">
+        {d.issued && (
+          <p className="text-xs text-muted-foreground mt-3">
+            Firmada en {SIGNED.place} el {SIGNED.date}.
+          </p>
+        )}
+
+        <div className="mt-8 space-y-9">
+          {DECLARACION_RESPONSABLE.map((a, i) => (
+            <section key={i}>
+              {a.heading && (
+                <h2 className="text-base font-semibold text-foreground mb-3 leading-snug">{a.heading}</h2>
+              )}
+              <div className="space-y-3">
+                {a.blocks.map((b, j) => <LegalBlockView key={j} block={b} />)}
+              </div>
+            </section>
+          ))}
+        </div>
+
+        <h2 className="text-lg font-bold text-foreground mt-14 mb-1">Datos del sistema según el modelo de la AEAT</h2>
+        <p className="text-sm text-muted-foreground">
+          Los mismos datos, ordenados en los apartados del modelo de declaración responsable que publica la
+          Agencia Tributaria.
+        </p>
+        <div className="mt-6 space-y-4">
           {d.fields.map(f => <Field key={f.ref} field={f} />)}
         </div>
 

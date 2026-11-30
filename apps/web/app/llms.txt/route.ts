@@ -23,7 +23,7 @@ ${posts.length ? posts.map(p => `\n- [${p.title}](${postUrl(p.slug)})${p.excerpt
 
 ## Legal
 
-- [Aviso legal y condiciones](${SITE_URL}/terminos)
+- [Términos y condiciones de uso](${SITE_URL}/terminos)
 - [Privacidad](${SITE_URL}/privacidad)
 `
   return new Response(body, { headers: { 'Content-Type': 'text/markdown; charset=utf-8' } })

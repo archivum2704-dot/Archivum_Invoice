@@ -52,7 +52,7 @@ export function LegalDocument({
 
         {intro && (
           <div className="space-y-3 mb-10">
-            {intro.map((b, i) => <Block key={i} block={b} />)}
+            {intro.map((b, i) => <LegalBlockView key={i} block={b} />)}
           </div>
         )}
 
@@ -61,7 +61,7 @@ export function LegalDocument({
             <section key={i}>
               <h2 className="text-base font-semibold text-foreground mb-3 leading-snug">{a.heading}</h2>
               <div className="space-y-3">
-                {a.blocks.map((b, j) => <Block key={j} block={b} />)}
+                {a.blocks.map((b, j) => <LegalBlockView key={j} block={b} />)}
               </div>
             </section>
           ))}
@@ -69,7 +69,7 @@ export function LegalDocument({
 
         {footer && (
           <div className="mt-12 pt-6 border-t border-border space-y-1.5 text-sm text-muted-foreground">
-            {footer.map((b, i) => <Block key={i} block={b} />)}
+            {footer.map((b, i) => <LegalBlockView key={i} block={b} />)}
           </div>
         )}
       </div>
@@ -77,7 +77,7 @@ export function LegalDocument({
   )
 }
 
-function Block({ block }: { block: LegalBlock }) {
+export function LegalBlockView({ block }: { block: LegalBlock }) {
   if (block.type === 'list') {
     return (
       <ul className="list-disc pl-5 space-y-1.5 marker:text-muted-foreground">

@@ -597,7 +597,7 @@ export function BillingView() {
                 <input type="checkbox" checked={acceptsLegal} onChange={e => setAcceptsLegal(e.target.checked)}
                   className="mt-0.5 h-4 w-4 shrink-0 rounded border-input accent-primary" />
                 <span>
-                  He leído y acepto el <Link href="/terminos" target="_blank" className="text-primary underline">Aviso legal y las Condiciones de uso y de contratación</Link> y
+                  He leído y acepto los <Link href="/terminos" target="_blank" className="text-primary underline">Términos y condiciones de uso</Link> y
                   el <Link href="/encargo-tratamiento" target="_blank" className="text-primary underline">Contrato de encargo del tratamiento</Link>.
                   Acepto recibir las facturas del servicio en formato electrónico y solicito que el servicio comience
                   de inmediato; si soy consumidor y desisto en los 14 días siguientes, abonaré la parte proporcional del servicio prestado.
