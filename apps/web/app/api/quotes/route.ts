@@ -3,6 +3,7 @@ import { getApiClient } from '@/lib/supabase/api-auth'
 import { archiveQuoteToLibrary } from '@/lib/quote-archive'
 import { createClient as createServerSupabase } from '@/lib/supabase/server'
 import { DEFAULT_CURRENCY, isValidCurrency, needsExchangeRate } from '@/lib/currency'
+import { serverError } from '@/lib/api-errors'
 
 const round2 = (n: number) => Math.round(n * 100) / 100
 
@@ -222,7 +223,6 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ success: true, id: quoteId, fullNumber, deliveryNoteId })
   } catch (err) {
-    console.error('[quotes] error:', err)
-    return NextResponse.json({ error: 'server_error', detail: String(err) }, { status: 500 })
+    return serverError('quotes', err)
   }
 }

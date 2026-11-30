@@ -6,6 +6,7 @@ import { seal } from '@/lib/crypto-vault'
 import { missingProducerConfig } from '@/lib/verifactu'
 import type { CertKind } from '@/lib/verifactu-client'
 import { recordEvent, EVENT_TYPES } from '@/lib/verifactu-events'
+import { serverError } from '@/lib/api-errors'
 
 export const runtime = 'nodejs'
 
@@ -101,7 +102,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ success: true, subject, nif, validUntil })
   } catch (err) {
-    return NextResponse.json({ error: 'server_error', detail: String(err) }, { status: 500 })
+    return serverError('verifactu/certificate', err)
   }
 }
 

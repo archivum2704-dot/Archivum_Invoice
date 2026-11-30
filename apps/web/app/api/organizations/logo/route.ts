@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { getApiClient } from '@/lib/supabase/api-auth'
 import { createClient as createServerSupabase } from '@/lib/supabase/server'
+import { serverError } from '@/lib/api-errors'
 
 const MAX_LOGO_BYTES = 2 * 1024 * 1024 // 2MB
 const ALLOWED_LOGO_TYPES: Record<string, string> = {
@@ -67,7 +68,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ success: true, url })
   } catch (err) {
-    return NextResponse.json({ error: 'server_error', detail: String(err) }, { status: 500 })
+    return serverError('organizations/logo', err)
   }
 }
 
@@ -89,6 +90,6 @@ export async function DELETE(req: NextRequest) {
 
     return NextResponse.json({ success: true })
   } catch (err) {
-    return NextResponse.json({ error: 'server_error', detail: String(err) }, { status: 500 })
+    return serverError('organizations/logo', err)
   }
 }

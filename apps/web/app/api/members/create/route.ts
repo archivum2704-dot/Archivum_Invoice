@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server'
 import { createClient as createAdminClient } from '@supabase/supabase-js'
 import { Resend } from 'resend'
 import { resolveEntitlements } from '@/lib/pricing'
+import { serverError } from '@/lib/api-errors'
 
 // Generate a readable but strong temporary password.
 // Ambiguous characters (0/O, 1/l/I) are excluded so it can be shared verbally.
@@ -283,8 +284,7 @@ export async function POST(req: NextRequest) {
     })
 
   } catch (err) {
-    console.error('[create-member] unhandled error:', err)
-    return NextResponse.json({ error: 'server_error', detail: String(err) }, { status: 500 })
+    return serverError('create-member', err)
   }
 }
 

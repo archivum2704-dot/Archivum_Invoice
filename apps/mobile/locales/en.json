@@ -708,7 +708,7 @@
         "unauthorized": "Your session has expired. Sign in again and retry.",
         "stripe_cancel_failed": "Your subscription couldn't be cancelled, so nothing was deleted. Please try again in a few minutes.",
         "confirmation_required": "Type {{word}} to confirm.",
-        "generic": "The account couldn't be deleted. Try again or write to facturas@archivum.es."
+        "generic": "The account couldn't be deleted. Try again or write to soporte@archivum.es."
       }
     }
   },

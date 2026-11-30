@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getApiClient } from '@/lib/supabase/api-auth'
 import { adminClient } from '@/lib/verifactu-submit'
 import { runIntegrityCheck } from '@/lib/verifactu-integrity'
+import { serverError } from '@/lib/api-errors'
 
 export const runtime = 'nodejs'
 // Vercel Hobby caps this at 60 seconds; anything higher fails the build, not
@@ -37,7 +38,6 @@ export async function POST(req: NextRequest) {
     const report = await runIntegrityCheck(db, orgId)
     return NextResponse.json({ success: true, ...report })
   } catch (err) {
-    console.error('[verifactu/integrity] error:', err)
-    return NextResponse.json({ error: 'server_error', detail: String(err) }, { status: 500 })
+    return serverError('verifactu/integrity', err)
   }
 }

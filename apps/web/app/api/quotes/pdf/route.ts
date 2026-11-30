@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getApiClient } from '@/lib/supabase/api-auth'
 import { buildQuotePdf } from '@/lib/quote-pdf'
+import { serverError } from '@/lib/api-errors'
 
 /** Generate (on the fly) and return the quote PDF for download. */
 export async function GET(req: NextRequest) {
@@ -42,7 +43,6 @@ export async function GET(req: NextRequest) {
       },
     })
   } catch (err) {
-    console.error('[quotes/pdf] error:', err)
-    return NextResponse.json({ error: 'server_error', detail: String(err) }, { status: 500 })
+    return serverError('quotes/pdf', err)
   }
 }

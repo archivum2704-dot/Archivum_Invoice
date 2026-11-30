@@ -5,6 +5,7 @@ import { computeHuella, buildRegistroAlta, buildQrUrl } from '@/lib/verifactu'
 import { insertChainedInvoice } from '@/lib/invoice-chain'
 import { buildInvoicePdf } from '@/lib/invoice-pdf'
 import { toEur } from '@/lib/currency'
+import { serverError } from '@/lib/api-errors'
 
 const round2 = (n: number) => Math.round(n * 100) / 100
 
@@ -184,7 +185,6 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ success: true, id: rec.id, fullNumber: rec.full_number })
   } catch (err) {
-    console.error('[invoices/rectify] error:', err)
-    return NextResponse.json({ error: 'server_error', detail: String(err) }, { status: 500 })
+    return serverError('invoices/rectify', err)
   }
 }

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getApiClient } from '@/lib/supabase/api-auth'
 import { createClient as createServerSupabase } from '@/lib/supabase/server'
 import { archiveQuoteToLibrary } from '@/lib/quote-archive'
+import { serverError } from '@/lib/api-errors'
 
 export const runtime = 'nodejs'
 // Vercel Hobby caps this at 60 seconds; anything higher fails the build, not
@@ -69,7 +70,6 @@ export async function POST(req: NextRequest) {
       fallidos,
     })
   } catch (err) {
-    console.error('[quotes/archive] error:', err)
-    return NextResponse.json({ error: 'server_error', detail: String(err) }, { status: 500 })
+    return serverError('quotes/archive', err)
   }
 }

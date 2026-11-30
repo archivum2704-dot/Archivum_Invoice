@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getApiClient } from '@/lib/supabase/api-auth'
 import { annulInvoiceRecord } from '@/lib/verifactu-annul'
 import { adminClient, submitPendingForOrg } from '@/lib/verifactu-submit'
+import { serverError } from '@/lib/api-errors'
 
 export const runtime = 'nodejs'
 
@@ -52,7 +53,6 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ success: true, ...result })
   } catch (err) {
-    console.error('[invoices/annul] error:', err)
-    return NextResponse.json({ error: 'server_error', detail: String(err) }, { status: 500 })
+    return serverError('invoices/annul', err)
   }
 }

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getApiClient } from '@/lib/supabase/api-auth'
 import { createClient as createServerSupabase } from '@/lib/supabase/server'
 import { archiveQuoteToLibrary } from '@/lib/quote-archive'
+import { serverError } from '@/lib/api-errors'
 
 /**
  * Open the delivery note for a quote that has none.
@@ -79,7 +80,6 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ success: true, id: note.id, fullNumber: note.full_number })
   } catch (err) {
-    console.error('[quotes/delivery-note] error:', err)
-    return NextResponse.json({ error: 'server_error', detail: String(err) }, { status: 500 })
+    return serverError('quotes/delivery-note', err)
   }
 }

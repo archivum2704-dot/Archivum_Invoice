@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { isTrialAvailable, resolveEntitlements } from '@/lib/pricing'
 import { getBillingStore } from '@/lib/store-billing-server'
+import { serverError } from '@/lib/api-errors'
 
 export async function GET(req: NextRequest) {
   try {
@@ -88,7 +89,6 @@ export async function GET(req: NextRequest) {
       isAdmin:              isPlatformAdmin || ['owner', 'admin'].includes(member?.role ?? ''),
     })
   } catch (err) {
-    console.error('[billing/status]', err)
-    return NextResponse.json({ error: 'server_error', detail: String(err) }, { status: 500 })
+    return serverError('billing/status', err)
   }
 }

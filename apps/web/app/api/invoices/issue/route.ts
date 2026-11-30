@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getApiClient } from '@/lib/supabase/api-auth'
 import { issueInvoice, IssueError } from '@/lib/invoice-issue'
+import { serverError } from '@/lib/api-errors'
 
 export async function POST(req: NextRequest) {
   try {
@@ -31,7 +32,6 @@ export async function POST(req: NextRequest) {
     if (err instanceof IssueError) {
       return NextResponse.json({ error: err.message, detail: err.detail }, { status: err.status })
     }
-    console.error('[invoices/issue] error:', err)
-    return NextResponse.json({ error: 'server_error', detail: String(err) }, { status: 500 })
+    return serverError('invoices/issue', err)
   }
 }

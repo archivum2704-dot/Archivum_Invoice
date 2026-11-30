@@ -708,7 +708,7 @@
         "unauthorized": "Tu sesión ha caducado. Vuelve a iniciar sesión e inténtalo de nuevo.",
         "stripe_cancel_failed": "No se pudo cancelar tu suscripción, así que no se ha eliminado nada. Inténtalo en unos minutos.",
         "confirmation_required": "Escribe {{word}} para confirmar.",
-        "generic": "No se pudo eliminar la cuenta. Inténtalo de nuevo o escríbenos a facturas@archivum.es."
+        "generic": "No se pudo eliminar la cuenta. Inténtalo de nuevo o escríbenos a soporte@archivum.es."
       }
     }
   },
