@@ -79,6 +79,9 @@ Rama de trabajo: `claude/user-client-creation-kk6p58` → merge a `main`.
 
 **Móvil**: si el cambio es solo JS, `npx eas-cli update --branch preview --environment preview`
 (OTA, llega abriendo y cerrando la app). Un módulo nativo nuevo obliga a build.
+Desde la nube, el token de Expo está guardado como **secreto de red** de `api.expo.dev` en el entorno
+«Archivum_Invoice» (lo inyecta el proxy; no hay variable). EAS exige que exista `EXPO_TOKEN`, así que
+se lanza con un valor de relleno: `EXPO_TOKEN=proxy-injected npx eas-cli update …`.
 ⚠️ **La cuota de builds Android del plan gratuito se agotó; se repone el 1 de septiembre de 2026.**
 
 ---
