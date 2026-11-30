@@ -4,6 +4,7 @@ import { adminClient } from '@/lib/verifactu-submit'
 import { recordEvent, EVENT_TYPES } from '@/lib/verifactu-events'
 import { registroAltaXml, registroAnulacionXml } from '@/lib/verifactu-xml'
 import { serverError } from '@/lib/api-errors'
+import { fetchAllChainRows, walkChain } from '@/lib/verifactu-integrity'
 
 export const runtime = 'nodejs'
 // Vercel Hobby caps this at 60 seconds; anything higher fails the build, not
@@ -45,28 +46,25 @@ export async function GET(req: NextRequest) {
     const { data: org } = await db.from('organizations').select('name, cif').eq('id', orgId).single()
     if (!org) return NextResponse.json({ error: 'org_not_found' }, { status: 404 })
 
-    const [{ data: invoices }, { data: annulments }, { data: links }] = await Promise.all([
-      db.from('invoices')
+    // Todo, de 1.000 en 1.000: una exportación cortada sin avisar no sirve.
+    const [invoices, annulments, chain] = await Promise.all([
+      fetchAllChainRows<any>(() => db.from('invoices')
         .select('full_number, issue_date, total, huella, huella_anterior, registro_alta, verifactu_status, aeat_csv, submitted_at')
-        .eq('organization_id', orgId).not('registro_alta', 'is', null)
-        .order('issued_at', { ascending: true }),
-      db.from('verifactu_annulments')
+        .eq('organization_id', orgId).not('registro_alta', 'is', null), 'issued_at'),
+      fetchAllChainRows<any>(() => db.from('verifactu_annulments')
         .select('annulled_full_number, annulled_issue_date, huella, huella_anterior, registro_anulacion, verifactu_status, aeat_csv, submitted_at, reason')
-        .eq('organization_id', orgId).order('generated_at', { ascending: true }),
-      db.from('verifactu_chain_links')
+        .eq('organization_id', orgId), 'generated_at'),
+      fetchAllChainRows<any>(() => db.from('verifactu_chain_links')
         .select('kind, full_number, huella, huella_anterior, generated_at')
-        .eq('organization_id', orgId).order('generated_at', { ascending: true }),
+        .eq('organization_id', orgId), 'generated_at'),
     ])
 
     // Verify the chain as exported rather than asserting it is intact: an
     // export that quietly carried a broken chain would be worse than none.
-    const chain = links ?? []
-    const breaks: string[] = []
-    for (let i = 1; i < chain.length; i++) {
-      if ((chain[i].huella_anterior ?? '') !== chain[i - 1].huella) {
-        breaks.push(`${chain[i - 1].full_number ?? '?'} → ${chain[i].full_number ?? '?'}`)
-      }
-    }
+    // Following the links, never by position: generated_at has one-second
+    // precision and records written in the same second come back in any order.
+    const breaks = walkChain(chain, (r: any) => r.full_number ?? r.huella.slice(0, 16))
+      .map(a => `${a.record}: ${a.detail}`)
 
     const exportedAt = new Date().toISOString()
     const payload = {

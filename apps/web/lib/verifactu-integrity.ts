@@ -41,6 +41,40 @@ export interface IntegrityReport {
 
 
 /**
+ * Lee TODOS los registros de una cadena, de 1.000 en 1.000.
+ *
+ * Supabase devuelve como mucho 1.000 filas por consulta y no avisa. Con cuatro
+ * eventos al día por organización, el registro de eventos pasa de 1.000 en
+ * pocos meses: sin paginar, el comprobador solo veía los más antiguos (nunca
+ * los recientes, que es donde se manipularía algo) y, como la hora tiene
+ * precisión de un segundo, el corte podía caer entre registros empatados y
+ * dejar uno sin su predecesor, es decir, una falsa «cadena rota» escrita en un
+ * registro inmutable. Las exportaciones salían incompletas igual.
+ *
+ * Se desempata por `huella`, que es única en cada registro, para que las
+ * páginas no se solapen ni se salten filas. Si una página falla se lanza el
+ * error: verificar o exportar una cadena a medias es peor que no hacerlo.
+ *
+ * El orden solo sirve para paginar: la cadena se verifica con walkChain(),
+ * siguiendo los enlaces, nunca por posición.
+ */
+export async function fetchAllChainRows<T = any>(build: () => any, timeColumn: string): Promise<T[]> {
+  const PAGE = 1000
+  const out: T[] = []
+  for (let from = 0; from < 1_000_000; from += PAGE) {
+    const { data, error } = await build()
+      .order(timeColumn, { ascending: true })
+      .order('huella', { ascending: true })
+      .range(from, from + PAGE - 1)
+    if (error) throw new Error(`No se pudo leer la cadena completa: ${error.message ?? error}`)
+    const rows = (data ?? []) as T[]
+    out.push(...rows)
+    if (rows.length < PAGE) break
+  }
+  return out
+}
+
+/**
  * Walk a chain by its own links instead of sorting it by time.
  *
  * The AEAT's timestamp format has one-second resolution (art. 13 fixes it, so
@@ -132,23 +166,20 @@ export function walkChain<T extends { huella: string; huella_anterior: string | 
 async function verifyBillingChain(db: any, orgId: string): Promise<{ count: number; anomalies: Anomaly[] }> {
   const anomalies: Anomaly[] = []
 
-  const { data: links } = await db
+  const chain = await fetchAllChainRows<any>(() => db
     .from('verifactu_chain_links')
     .select('kind, invoice_id, annulment_id, full_number, huella, huella_anterior, generated_at')
-    .eq('organization_id', orgId)
-    .order('generated_at', { ascending: true })
-
-  const chain = links ?? []
+    .eq('organization_id', orgId), 'generated_at')
 
   anomalies.push(...walkChain(chain, (r: any) => r.full_number ?? r.huella.slice(0, 16)))
 
   // Integrity: re-hash each record from what is stored and compare.
-  const { data: invoices } = await db
+  const invoices = await fetchAllChainRows<any>(() => db
     .from('invoices')
     .select('full_number, huella, registro_alta')
-    .eq('organization_id', orgId).not('registro_alta', 'is', null)
+    .eq('organization_id', orgId).not('registro_alta', 'is', null), 'issued_at')
 
-  for (const inv of invoices ?? []) {
+  for (const inv of invoices) {
     const r = inv.registro_alta ?? {}
     const recomputed = huellaAltaFromParts({
       issuerNif: r.IDFactura?.IDEmisorFactura ?? '',
@@ -169,12 +200,12 @@ async function verifyBillingChain(db: any, orgId: string): Promise<{ count: numb
     }
   }
 
-  const { data: annulments } = await db
+  const annulments = await fetchAllChainRows<any>(() => db
     .from('verifactu_annulments')
     .select('annulled_full_number, huella, registro_anulacion')
-    .eq('organization_id', orgId)
+    .eq('organization_id', orgId), 'generated_at')
 
-  for (const a of annulments ?? []) {
+  for (const a of annulments) {
     const r = a.registro_anulacion ?? {}
     const recomputed = huellaAnulacionFromParts({
       issuerNif: r.IDFactura?.IDEmisorFacturaAnulada ?? '',
@@ -199,13 +230,10 @@ async function verifyBillingChain(db: any, orgId: string): Promise<{ count: numb
 async function verifyEventChain(db: any, orgId: string): Promise<{ count: number; anomalies: Anomaly[] }> {
   const anomalies: Anomaly[] = []
 
-  const { data: events } = await db
+  const list = await fetchAllChainRows<any>(() => db
     .from('verifactu_events')
     .select('event_type, occurred_at, huella, huella_anterior, registro_evento')
-    .eq('organization_id', orgId)
-    .order('occurred_at', { ascending: true })
-
-  const list = events ?? []
+    .eq('organization_id', orgId), 'occurred_at')
 
   anomalies.push(...walkChain(list, (r: any) => `${r.event_type} · ${r.occurred_at}`))
 
@@ -325,14 +353,16 @@ export async function recordEventSummary(supabase: SupabaseClient, orgId: string
 
   const since = lastSummary?.occurred_at ?? null
 
-  let q = db.from('verifactu_events')
-    .select('event_type')
-    .eq('organization_id', orgId)
-  if (since) q = q.gt('occurred_at', since)
-  const { data: since_events } = await q
+  const since_events = await fetchAllChainRows<{ event_type: string }>(() => {
+    let q = db.from('verifactu_events')
+      .select('event_type, huella')
+      .eq('organization_id', orgId)
+    if (since) q = q.gt('occurred_at', since)
+    return q
+  }, 'occurred_at')
 
   const counts: Record<string, number> = {}
-  for (const e of since_events ?? []) {
+  for (const e of since_events) {
     counts[e.event_type] = (counts[e.event_type] ?? 0) + 1
   }
 
@@ -341,7 +371,7 @@ export async function recordEventSummary(supabase: SupabaseClient, orgId: string
     type: EVENT_TYPES.RESUMEN,
     detail: {
       desde: since ?? 'inicio',
-      totalEventos: since_events?.length ?? 0,
+      totalEventos: since_events.length,
       porTipo: counts,
       // Said explicitly rather than inferred from an empty object: the article
       // requires the summary to reflect the circumstance of nothing happening.
