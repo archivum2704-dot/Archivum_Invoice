@@ -3,6 +3,7 @@ import { ArrowLeft, UserX } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { ORG_DATA_RETENTION_DAYS } from '@/lib/account-deletion'
 import { DeleteAccountForm } from '@/components/delete-account-form'
+import { CONTACT_EMAIL } from '@/lib/contact'
 
 export const metadata = {
   title: 'Eliminar tu cuenta · Archivum',
@@ -39,7 +40,7 @@ export default async function EliminarCuentaPage() {
             <ul className="list-disc pl-5 space-y-1.5 marker:text-muted-foreground text-sm text-foreground leading-relaxed">
               <li><strong>Desde la app del móvil:</strong> Ajustes → Zona de peligro → Eliminar mi cuenta.</li>
               <li><strong>Desde la web:</strong> inicia sesión en archivum.es y vuelve a esta página, o entra en Ajustes → Legal → Eliminar mi cuenta.</li>
-              <li><strong>Por correo:</strong> si no puedes entrar, escribe a <a href="mailto:facturas@archivum.es" className="text-primary underline">facturas@archivum.es</a> desde el correo de la cuenta pidiendo que la eliminemos.</li>
+              <li><strong>Por correo:</strong> si no puedes entrar, escribe a <a href={`mailto:${CONTACT_EMAIL}`} className="text-primary underline">{CONTACT_EMAIL}</a> desde el correo de la cuenta pidiendo que la eliminemos.</li>
             </ul>
           </section>
 

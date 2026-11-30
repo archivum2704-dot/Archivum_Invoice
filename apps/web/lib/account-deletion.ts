@@ -1,3 +1,5 @@
+import { CONTACT_EMAIL } from '@/lib/contact'
+
 /**
  * Borrado de cuenta (exigido por Google Play). Copiado en
  * apps/mobile/lib/account-deletion.ts: si cambia aquí, cambia allí.
@@ -22,8 +24,8 @@ export function explainAccountDeletionError(code: string | undefined, organizati
     case 'unauthorized':
       return 'Tu sesión ha caducado. Vuelve a iniciar sesión e inténtalo de nuevo.'
     case 'stripe_cancel_failed':
-      return 'No se pudo cancelar tu suscripción, así que no se ha eliminado nada. Inténtalo de nuevo en unos minutos o escríbenos a facturas@archivum.es.'
+      return `No se pudo cancelar tu suscripción, así que no se ha eliminado nada. Inténtalo de nuevo en unos minutos o escríbenos a ${CONTACT_EMAIL}.`
     default:
-      return 'No se pudo eliminar la cuenta. Inténtalo de nuevo o escríbenos a facturas@archivum.es.'
+      return `No se pudo eliminar la cuenta. Inténtalo de nuevo o escríbenos a ${CONTACT_EMAIL}.`
   }
 }

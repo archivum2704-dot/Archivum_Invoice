@@ -11,6 +11,7 @@ import { TutorialModal, resetTutorial } from "@/components/tutorial-modal"
 import { TutorialHelpButton } from "@/components/tutorial-help-button"
 import { CancellationModal } from "@/components/cancellation-modal"
 import { PLANS, ADDONS, type PlanId } from "@/lib/pricing"
+import { CONTACT_EMAIL } from '@/lib/contact'
 
 // ── Access code card ──────────────────────────────────────────────────────────
 function AccessCodeCard({ code }: { code: string }) {
@@ -317,7 +318,7 @@ export function SettingsView() {
           {billing ? (() => {
             const plan = PLANS[billing.plan]
             const monthlyDocs = plan.docsPerMonth
-            const quotaUsedPercent = Math.min(100, Math.round(((monthlyDocs - billing.quotaPool) / monthlyDocs) * 100))
+            const quotaUsedPercent = Math.max(0, Math.min(100, Math.round(((monthlyDocs - billing.quotaPool) / monthlyDocs) * 100)))
             const periodEndLabel = billing.periodEnd
               ? new Date(billing.periodEnd).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" })
               : null
@@ -359,7 +360,7 @@ export function SettingsView() {
                         <FileText className="w-3.5 h-3.5" /> Documentos disponibles
                       </span>
                       <span className="text-muted-foreground">
-                        {billing.quotaPool.toLocaleString("es-ES")} restantes de {monthlyDocs.toLocaleString("es-ES")} acumulados
+                        {billing.quotaPool.toLocaleString("es-ES")} restantes · el plan suma {monthlyDocs.toLocaleString("es-ES")} al mes
                       </span>
                     </div>
                     <div className="h-2 rounded-full bg-muted overflow-hidden">
@@ -407,7 +408,7 @@ export function SettingsView() {
                             <p className="text-xs text-muted-foreground mt-0.5">{p.docsPerMonth.toLocaleString("es-ES")} docs/mes · {p.priceLabel}{p.price > 0 ? "/mes" : ""}</p>
                           </div>
                           <a
-                            href={`mailto:hola@archivum.app?subject=Quiero mejorar al plan ${p.name}`}
+                            href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Quiero mejorar al plan ${p.name}`)}`}
                             className="shrink-0 px-3 py-1.5 text-xs font-medium bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors"
                           >
                             Mejorar
@@ -436,7 +437,7 @@ export function SettingsView() {
                       ))}
                     </div>
                     <div className="px-4 py-2.5 bg-muted/20 border-t border-border">
-                      <p className="text-xs text-muted-foreground">Para adquirir complementos, contacta con <a href="mailto:hola@archivum.app" className="text-primary hover:underline">hola@archivum.app</a></p>
+                      <p className="text-xs text-muted-foreground">Para adquirir complementos, contacta con <a href={`mailto:${CONTACT_EMAIL}`} className="text-primary hover:underline">{CONTACT_EMAIL}</a></p>
                     </div>
                   </div>
                 )}

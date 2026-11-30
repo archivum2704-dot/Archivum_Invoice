@@ -1,4 +1,5 @@
 import { createClient as createAdminClient } from '@supabase/supabase-js'
+import { CONTACT_EMAIL } from '@/lib/contact'
 
 /**
  * Límite de correos que una organización puede mandar desde Archivum
@@ -42,7 +43,7 @@ export async function checkEmailLimit(orgId: string): Promise<EmailLimitResult> 
       return { ok: false, detail: `Has enviado ${recent} correos en los últimos 10 minutos. Espera un poco antes de seguir.` }
     }
     if (today >= EMAIL_LIMITS.perDay) {
-      return { ok: false, detail: `Has llegado al máximo de ${EMAIL_LIMITS.perDay} correos al día. Si lo necesitas, escríbenos a facturas@archivum.es.` }
+      return { ok: false, detail: `Has llegado al máximo de ${EMAIL_LIMITS.perDay} correos al día. Si lo necesitas, escríbenos a ${CONTACT_EMAIL}.` }
     }
   } catch (err) {
     console.warn('[email-limit] sin límite (¿falta 20261130_email_send_log.sql?):', (err as { message?: string })?.message ?? err)

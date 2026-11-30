@@ -98,7 +98,7 @@ export default function OnboardingPage() {
               {t('orgSlug')}
             </label>
             <div className="flex items-center gap-2">
-              <span className="text-sm text-muted-foreground whitespace-nowrap">archivum.app/</span>
+              <span className="text-sm text-muted-foreground whitespace-nowrap">archivum.es/</span>
               <Input
                 id="orgSlug"
                 value={orgSlug}
