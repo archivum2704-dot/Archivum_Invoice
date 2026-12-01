@@ -4,6 +4,7 @@ import { adminClient } from '@/lib/verifactu-submit'
 import { recordEvent, EVENT_TYPES } from '@/lib/verifactu-events'
 import { registroEventoXml } from '@/lib/verifactu-events-xml'
 import { serverError } from '@/lib/api-errors'
+import { fetchAllChainRows, walkChain } from '@/lib/verifactu-integrity'
 
 export const runtime = 'nodejs'
 // Vercel Hobby caps this at 60 seconds; anything higher fails the build, not
@@ -48,25 +49,30 @@ export async function GET(req: NextRequest) {
     const { data: org } = await db.from('organizations').select('name, cif').eq('id', orgId).single()
     if (!org) return NextResponse.json({ error: 'org_not_found' }, { status: 404 })
 
-    let q = db.from('verifactu_events')
-      .select('event_type, actor_email, detail, occurred_at, huella, huella_anterior, registro_evento')
-      .eq('organization_id', orgId)
-      .order('occurred_at', { ascending: true })
-    if (desde) q = q.gte('occurred_at', desde)
-    if (hasta) q = q.lte('occurred_at', hasta)
-    const { data: events } = await q
-
-    const list = events ?? []
+    // Todo, de 1.000 en 1.000: una exportación cortada sin avisar no sirve.
+    const list = await fetchAllChainRows<any>(() => {
+      let q = db.from('verifactu_events')
+        .select('event_type, actor_email, detail, occurred_at, huella, huella_anterior, registro_evento')
+        .eq('organization_id', orgId)
+      if (desde) q = q.gte('occurred_at', desde)
+      if (hasta) q = q.lte('occurred_at', hasta)
+      return q
+    }, 'occurred_at')
 
     // Verify the event chain as exported, the same way the billing export
     // does: an export that quietly carried a broken chain would be worse than
-    // no export at all.
-    const breaks: string[] = []
-    for (let i = 1; i < list.length; i++) {
-      if ((list[i].huella_anterior ?? '') !== list[i - 1].huella) {
-        breaks.push(`${list[i - 1].event_type} → ${list[i].event_type} (${list[i].occurred_at})`)
-      }
+    // no export at all. Following the links, never by position: the daily
+    // sweep writes several events within the same second.
+    // With «desde», the first exported event's predecessor is outside the
+    // range: that one opens the exported chain.
+    let toWalk = list
+    if (desde && list.length) {
+      const inSet = new Set(list.map((e: any) => e.huella))
+      const first = list.find((e: any) => e.huella_anterior && !inSet.has(e.huella_anterior))
+      if (first) toWalk = list.map((e: any) => (e === first ? { ...e, huella_anterior: null } : e))
     }
+    const breaks = walkChain(toWalk, (r: any) => `${r.event_type} · ${r.occurred_at}`)
+      .map(a => `${a.record}: ${a.detail}`)
 
     // Records written before the layout was corrected cannot be expressed in
     // the schema. They are exported with their stored content and counted, so

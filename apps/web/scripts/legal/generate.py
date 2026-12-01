@@ -74,9 +74,8 @@ for n, a in (('dpa', dpa),):
     print(n, len(a), 'artículos'); print('  ', [x['heading'][:40] for x in a][:6], '...', [x['heading'][:40] for x in a][-4:])
 
 # ── Textos del 23 de noviembre de 2026 (términos, privacidad y declaración) ──
-# La política de cookies del mismo día está en docs/legal/ pero NO se publica:
-# dice que no hay Google Analytics ni aviso de consentimiento, y los hay desde
-# el 25 de noviembre. Se espera a que el abogado la actualice.
+# La política de cookies del 23 de noviembre no se publicó (no hablaba de
+# Google Analytics ni del aviso); la sustituye la del 30 de noviembre, abajo.
 def numbered_heading(t, b):
     return b and '\n' not in t and bool(re.match(r'^(\d+\.|[a-h]\)) ', t))
 def decl_heading(t, b):
@@ -95,3 +94,44 @@ emit('PRIVACIDAD', privacidad, os.path.join(ROOT, 'apps/web/lib/legal/privacidad
 emit('DECLARACION_RESPONSABLE', declaracion, os.path.join(ROOT, 'apps/web/lib/legal/declaracion-responsable.ts'), H2('Sin las líneas de firma en blanco.'))
 for n, a in (('terminos', terminos), ('privacidad', privacidad), ('declaracion', declaracion)):
     print(n, len(a), 'artículos'); print('  ', [x['heading'][:40] for x in a])
+
+# ── Política de cookies del 30 de noviembre de 2026 ──
+# Otro formato: títulos «1 · …» con estilo de título (sin negrita), viñetas por
+# estilo (sin numeración) y una tabla de seis columnas (el inventario).
+import zipfile
+from lxml import etree
+from docx_items import accepted_text, W
+def build_cookies(path, title_lines=3):
+    root = etree.fromstring(zipfile.ZipFile(path).read('word/document.xml'))
+    arts, cur, seen = [], None, 0
+    for el in root.find(W + 'body'):
+        if el.tag == W + 'tbl':
+            rows = [[accepted_text(tc).strip() for tc in tr.findall(W + 'tc')] for tr in el.findall(W + 'tr')]
+            cur['blocks'].append({'type': 'table', 'head': rows[0], 'rows': [r for r in rows[1:] if any(r)]})
+            continue
+        if el.tag != W + 'p': continue
+        t = accepted_text(el).replace('\xa0', ' ').strip()
+        if not t: continue
+        if seen < title_lines:
+            seen += 1; continue
+        st = el.find(f'{W}pPr/{W}pStyle')
+        style = st.get(W + 'val') if st is not None else ''
+        if re.match(r'^\d+ · ', t) and '\n' not in t:
+            cur = {'heading': t.replace(' · ', '. ', 1), 'blocks': []}; arts.append(cur); continue
+        if 'List' in style:
+            if cur['blocks'] and cur['blocks'][-1]['type'] == 'list':
+                cur['blocks'][-1]['items'].append(t)
+            else:
+                cur['blocks'].append({'type': 'list', 'items': [t]})
+        elif '\n' in t:
+            cur['blocks'].append({'type': 'quote', 'lines': [l.strip() for l in t.split('\n') if l.strip()]})
+        else:
+            cur['blocks'].append({'type': 'p', 'text': t})
+    return arts
+cookies = build_cookies(os.path.join(ROOT, 'docs/legal/politica-cookies-2026-11-30.docx'))
+emit('COOKIES', cookies, os.path.join(ROOT, 'apps/web/lib/legal/cookies.ts'),
+     """// Generado desde el documento del abogado del 30 de noviembre de 2026
+// (docs/legal/politica-cookies-2026-11-30.docx). No editar a mano: si cambia el
+// texto, se cambia el .docx y se vuelve a generar.
+""")
+print('cookies', len(cookies), 'artículos'); print('  ', [x['heading'][:40] for x in cookies])

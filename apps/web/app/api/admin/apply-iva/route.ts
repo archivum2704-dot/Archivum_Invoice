@@ -38,14 +38,18 @@ async function requireSuperAdmin() {
 
 type Pending = { subscriptionId: string; status: string; customerEmail: string | null; organization: string | null; nextChargeAt: string | null }
 
-async function pendingSubscriptions(stripe: Stripe): Promise<{ pending: Pending[]; subs: Stripe.Subscription[] }> {
+async function pendingSubscriptions(stripe: Stripe): Promise<{ pending: Pending[]; subs: Stripe.Subscription[]; checked: number; livemode: boolean | null }> {
   const db = admin()
   const { data: orgs } = await db.from('organizations').select('name, stripe_subscription_id').not('stripe_subscription_id', 'is', null)
   const orgBySub = new Map((orgs ?? []).map(o => [o.stripe_subscription_id as string, o.name as string]))
 
   const subs: Stripe.Subscription[] = []
+  let checked = 0
+  let livemode: boolean | null = null
   for (const status of ['active', 'trialing', 'past_due'] as const) {
     for await (const sub of stripe.subscriptions.list({ status, limit: 100, expand: ['data.customer'] })) {
+      checked++
+      livemode = sub.livemode
       if (!subscriptionHasIva(sub)) subs.push(sub)
     }
   }
@@ -60,14 +64,14 @@ async function pendingSubscriptions(stripe: Stripe): Promise<{ pending: Pending[
       nextChargeAt: periodEnd ? new Date(periodEnd * 1000).toISOString() : null,
     }
   })
-  return { pending, subs }
+  return { pending, subs, checked, livemode }
 }
 
 export async function GET() {
   if (!(await requireSuperAdmin())) return NextResponse.json({ error: 'unauthorized' }, { status: 403 })
   try {
-    const { pending } = await pendingSubscriptions(getStripe())
-    return NextResponse.json({ pending })
+    const { pending, checked, livemode } = await pendingSubscriptions(getStripe())
+    return NextResponse.json({ pending, checked, livemode })
   } catch (err) {
     console.error('[admin/apply-iva] GET', err)
     return NextResponse.json({ error: 'stripe_error' }, { status: 502 })

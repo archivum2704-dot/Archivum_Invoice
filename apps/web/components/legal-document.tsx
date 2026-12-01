@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { ArrowLeft, type LucideIcon } from 'lucide-react'
 
@@ -5,6 +6,7 @@ export type LegalBlock =
   | { type: 'p'; text: string }
   | { type: 'list'; items: string[] }
   | { type: 'quote'; lines: string[] }
+  | { type: 'table'; head: string[]; rows: string[][] }
 
 export interface LegalArticle {
   heading: string
@@ -12,8 +14,8 @@ export interface LegalArticle {
 }
 
 /**
- * Shared shell for the legal pages once they carry real text from the lawyer
- * (as opposed to LegalPlaceholder, which is for the ones still pending).
+ * Shared shell for the legal pages, with the lawyer's text generated from
+ * docs/legal/ (scripts/legal/generate.py).
  * Mirrors the layout of /declaracion-responsable so all four legal pages
  * read as one family.
  */
@@ -25,6 +27,7 @@ export function LegalDocument({
   intro,
   articles,
   footer,
+  actions,
 }: {
   icon: LucideIcon
   title: string
@@ -33,6 +36,8 @@ export function LegalDocument({
   intro?: LegalBlock[]
   articles: LegalArticle[]
   footer?: LegalBlock[]
+  /** Debajo de la fecha: p. ej. el botón «Configurar cookies». */
+  actions?: ReactNode
 }) {
   return (
     <div className="min-h-screen bg-background">
@@ -49,6 +54,7 @@ export function LegalDocument({
           </div>
         </div>
         <p className="text-xs text-muted-foreground mb-8">Última actualización: {lastUpdated}</p>
+        {actions && <div className="-mt-4 mb-8">{actions}</div>}
 
         {intro && (
           <div className="space-y-3 mb-10">
@@ -85,6 +91,37 @@ export function LegalBlockView({ block }: { block: LegalBlock }) {
           <li key={i} className="text-sm text-foreground leading-relaxed">{it}</li>
         ))}
       </ul>
+    )
+  }
+  if (block.type === 'table') {
+    return (
+      <>
+        {/* Escritorio: tabla. Móvil: una tarjeta por fila, sin desplazamiento lateral. */}
+        <div className="hidden md:block overflow-x-auto border border-border rounded-xl">
+          <table className="w-full text-xs">
+            <thead className="bg-muted/50">
+              <tr>{block.head.map((h, i) => <th key={i} className="text-left font-semibold text-foreground px-3 py-2 align-bottom">{h}</th>)}</tr>
+            </thead>
+            <tbody>
+              {block.rows.map((r, i) => (
+                <tr key={i} className="border-t border-border">
+                  {r.map((c, j) => <td key={j} className={`px-3 py-2 align-top text-foreground leading-relaxed ${j === 0 ? 'font-medium break-all' : ''}`}>{c}</td>)}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="md:hidden space-y-3">
+          {block.rows.map((r, i) => (
+            <div key={i} className="bg-card border border-border rounded-xl px-4 py-3 space-y-1">
+              <p className="text-sm font-semibold text-foreground break-all">{r[0]}</p>
+              {r.slice(1).map((c, j) => (
+                <p key={j} className="text-xs text-foreground leading-relaxed"><span className="text-muted-foreground">{block.head[j + 1]}: </span>{c}</p>
+              ))}
+            </div>
+          ))}
+        </div>
+      </>
     )
   }
   if (block.type === 'quote') {

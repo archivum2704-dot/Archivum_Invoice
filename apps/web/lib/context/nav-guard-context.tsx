@@ -32,7 +32,7 @@ const NavGuardContext = createContext<Ctx | null>(null)
 export function useRegisterNavGuard(dirty: boolean, kind: NavGuardKind, onSaveDraft: () => Promise<void>) {
   const ctx = useContext(NavGuardContext)
   const latest = useRef({ dirty, onSaveDraft })
-  latest.current = { dirty, onSaveDraft }
+  useEffect(() => { latest.current = { dirty, onSaveDraft } })
 
   useEffect(() => {
     if (!ctx) return

@@ -80,7 +80,9 @@ export async function POST(req: NextRequest) {
       certSealed = seal(Buffer.from(certBase64, 'base64'))
       passSealed = seal(String(password))
     } catch (e) {
-      return NextResponse.json({ error: 'vault_not_configured', detail: String(e) }, { status: 500 })
+      // El detalle (qué falla en VERIFACTU_CERT_KEY) solo va a los logs.
+      console.error('[verifactu/certificate] cifrado no disponible:', e)
+      return NextResponse.json({ error: 'vault_not_configured' }, { status: 500 })
     }
 
     const { error } = await auth.db.from('org_certificates').upsert({
