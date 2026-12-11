@@ -22,6 +22,7 @@ import { radius } from "@/lib/radius";
 import { Button, Card, Badge, EmptyState, type BadgeTone } from "@/components/ui";
 import { isPaymentMethod } from "@/lib/payment-methods";
 import { useLinkedStatuses } from "@/lib/linked-status";
+import { amountSign } from "@/lib/document-flow";
 
 function Field({ label, value, C }: { label: string; value: string | null | undefined; C: Colors }) {
   if (value == null || value === "") return null;
@@ -161,6 +162,13 @@ export default function DocumentoDetailScreen() {
   const tone = linkedStatus?.tone ?? STATUS_TONE[doc.status] ?? "neutral";
   const fmt = (n: number | null | undefined) =>
     n != null ? `€${n.toLocaleString("es-ES", { minimumFractionDigits: 2 })}` : "—";
+  // Importes del documento con signo: una compra sale en negativo y, anulada,
+  // en positivo (signedTotal en lib/document-flow). Las líneas, tal cual.
+  const fmtDoc = (n: number | null | undefined) => {
+    if (n == null) return "—";
+    const v = amountSign(doc) * Math.abs(Number(n));
+    return `${v < 0 ? "-" : ""}€${Math.abs(v).toLocaleString("es-ES", { minimumFractionDigits: 2 })}`;
+  };
   const fmtDate = (s: string | null) =>
     s ? new Date(s.includes("T") ? s : `${s}T12:00:00`).toLocaleDateString("es-ES") : "—";
 
@@ -196,7 +204,7 @@ export default function DocumentoDetailScreen() {
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: spacing.lg, marginBottom: spacing.md }}>
           <View>
             <Text style={{ fontFamily: fonts.mono, fontSize: 13, color: C.muted }}>{doc.document_number}</Text>
-            <Text style={{ fontFamily: fonts.extrabold, fontSize: 24, color: C.text }}>{fmt(doc.total)}</Text>
+            <Text style={{ fontFamily: fonts.extrabold, fontSize: 24, color: C.text }}>{fmtDoc(doc.total)}</Text>
           </View>
           <Badge label={label} tone={tone} />
         </View>
@@ -235,15 +243,15 @@ export default function DocumentoDetailScreen() {
           <Field C={C} label={t("documento.dueDate")} value={fmtDate(doc.due_date)} />
           <Field C={C} label={t("documento.paymentDate")} value={fmtDate(doc.payment_date)} />
           <Field C={C} label={t("documento.paymentMethod")} value={isPaymentMethod(doc.payment_method) ? t(`paymentMethods.${doc.payment_method}`) : null} />
-          <Field C={C} label={t("documento.subtotal")} value={doc.subtotal != null ? fmt(doc.subtotal) : null} />
+          <Field C={C} label={t("documento.subtotal")} value={doc.subtotal != null ? fmtDoc(doc.subtotal) : null} />
           <Field C={C} label={doc.items?.length ? t("documento.vat") : `${t("documento.vat")} (${doc.tax_rate ?? 0}%)`} value={
             doc.tax_amount != null
-              ? fmt(doc.tax_amount)
+              ? fmtDoc(doc.tax_amount)
               : doc.subtotal != null && doc.tax_rate != null
-                ? fmt(doc.subtotal * doc.tax_rate / 100)
+                ? fmtDoc(doc.subtotal * doc.tax_rate / 100)
                 : null
           } />
-          <Field C={C} label={t("documento.total")} value={fmt(doc.total)} />
+          <Field C={C} label={t("documento.total")} value={fmtDoc(doc.total)} />
           <Field C={C} label={t("documento.notes")} value={doc.notes} />
           <Field C={C} label={t("documento.description")} value={doc.description} />
         </Card>

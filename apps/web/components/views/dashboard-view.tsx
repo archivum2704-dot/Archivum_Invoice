@@ -21,7 +21,7 @@ import type { DocumentStatus, DocumentType } from "@/lib/supabase/types"
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts"
 import { TutorialHelpButton } from "@/components/tutorial-help-button"
 import { isPaidPlan } from "@/lib/plan"
-import { isExpenseDoc } from "@/lib/document-flow"
+import { isExpenseDoc, signedTotal } from "@/lib/document-flow"
 
 const STATUS_STYLES: Record<DocumentStatus, string> = {
   paid:      "bg-[var(--status-paid)]/10 text-[var(--status-paid)]",
@@ -527,7 +527,7 @@ export function DashboardView() {
 
                       {/* Amount */}
                       <span className="text-sm font-semibold text-foreground w-28 text-right">
-                        {doc.total != null ? `${doc.total.toLocaleString("en", { minimumFractionDigits: 2 })} ${doc.currency ?? "€"}` : "—"}
+                        {doc.total != null ? `${signedTotal(doc)!.toLocaleString("en", { minimumFractionDigits: 2 })} ${doc.currency ?? "€"}` : "—"}
                       </span>
 
                       {/* Status badge */}

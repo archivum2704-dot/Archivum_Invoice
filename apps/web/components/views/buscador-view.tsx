@@ -13,6 +13,7 @@ import { useOrganization } from "@/lib/context/organization-context"
 import { useDocuments } from "@/lib/hooks/use-documents"
 import { downloadCSV, downloadExcel } from "@/lib/utils/export"
 import { TutorialHelpButton } from "@/components/tutorial-help-button"
+import { signedTotal } from "@/lib/document-flow"
 
 const TYPE_ICONS: Record<string, React.ElementType> = {
   invoice_issued:   FileText,
@@ -392,7 +393,7 @@ export function BuscadorView() {
                           <div className="flex items-center gap-4 shrink-0">
                             <span className="text-sm font-bold text-foreground">
                               {doc.total != null
-                                ? doc.total.toLocaleString(locale, { minimumFractionDigits: 2 }) + " €"
+                                ? signedTotal(doc)!.toLocaleString(locale, { minimumFractionDigits: 2 }) + " €"
                                 : "—"}
                             </span>
                             <span className="text-xs text-muted-foreground w-24 text-right">

@@ -25,6 +25,7 @@ import { UploadFab } from "@/components/UploadFab";
 import { Button, EmptyState, Input } from "@/components/ui";
 import { DateField } from "@/components/DateField";
 import { fetchAllRows } from "@/lib/fetch-all";
+import { signedTotal } from "@/lib/document-flow";
 
 interface Folder { id: string; name: string }
 
@@ -213,7 +214,8 @@ export default function BibliotecaScreen() {
     const currencies = new Set(live.map((d) => d.currency ?? "EUR"));
     if (currencies.size > 1) return null;
     const currency = [...currencies][0] ?? "EUR";
-    const sum = live.reduce((acc, d) => acc + Number(d.total), 0);
+    // Con signo: las compras restan (signedTotal).
+    const sum = live.reduce((acc, d) => acc + (signedTotal(d) ?? 0), 0);
     return `${sum.toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`;
   })();
 

@@ -38,7 +38,7 @@ import { useOverdueDocs } from "@/lib/hooks/use-overdue-docs"
 import { useDocuments } from "@/lib/hooks/use-documents"
 import { useCompanies } from "@/lib/hooks/use-companies"
 import { isPaidPlan } from "@/lib/plan"
-import { isExpenseDoc } from "@/lib/document-flow"
+import { isExpenseDoc, signedTotal } from "@/lib/document-flow"
 import { canAccess } from "@/lib/permissions"
 import { useAccessContext } from "@/lib/hooks/use-access"
 import type { DocumentStatus } from "@/lib/supabase/types"
@@ -374,7 +374,7 @@ export function Sidebar({ onClose }: { onClose?: () => void } = {}) {
                     {doc.company?.name ?? tDash("noCompany")}
                   </span>
                   <span className="text-[11px] font-semibold text-sidebar-foreground shrink-0">
-                    {doc.total != null ? fmtEur(doc.total) : "—"}
+                    {doc.total != null ? fmtEur(signedTotal(doc)!) : "—"}
                   </span>
                 </Link>
               ))}

@@ -19,6 +19,7 @@ import { downloadCSV, downloadExcel } from "@/lib/utils/export"
 import { createClient } from "@/lib/supabase/client"
 import { Coachmark } from "@/components/coachmark"
 import { TutorialHelpButton } from "@/components/tutorial-help-button"
+import { signedTotal } from "@/lib/document-flow"
 
 const TYPE_STYLES: Record<string, { icon: React.ElementType; className: string }> = {
   invoice_issued:   { icon: FileText,  className: "bg-accent/10 text-accent" },
@@ -391,7 +392,8 @@ export function BibliotecaView() {
     const currencies = new Set(live.map(d => d.currency ?? "EUR"))
     if (currencies.size > 1) return null
     const currency = [...currencies][0] ?? "EUR"
-    const sum = live.reduce((acc, d) => acc + Number(d.total), 0)
+    // Con signo: las compras restan (ver signedTotal).
+    const sum = live.reduce((acc, d) => acc + (signedTotal(d) ?? 0), 0)
     return new Intl.NumberFormat("es-ES", { style: "currency", currency }).format(sum)
   }, [filtered, ledger])
 
@@ -883,7 +885,7 @@ export function BibliotecaView() {
                         </div>
                         <span className="text-sm text-muted-foreground truncate">{doc.company?.name ?? "—"}</span>
                         <span className="min-w-0"><span className={cn("text-xs px-2 py-0.5 rounded-full font-medium inline-flex max-w-full truncate", typeClass)}>{tTypes(doc.document_type as any)}</span></span>
-                        <span className="text-sm font-semibold text-foreground truncate tabular-nums">{doc.total != null ? `${doc.total.toFixed(2)} ${doc.currency ?? "€"}` : "—"}</span>
+                        <span className="text-sm font-semibold text-foreground truncate tabular-nums">{doc.total != null ? `${signedTotal(doc)!.toFixed(2)} ${doc.currency ?? "€"}` : "—"}</span>
                         <span className="text-sm text-muted-foreground truncate">{doc.issue_date ? new Date(doc.issue_date).toLocaleDateString() : "—"}</span>
                         <div className="flex items-center gap-1.5 min-w-0">
                           <DocStatusCell
@@ -1051,7 +1053,7 @@ export function BibliotecaView() {
                       <div className="flex justify-between">
                         <span className="text-muted-foreground">{tFields("amount")}</span>
                         <span className="font-semibold text-foreground">
-                          {previewDoc.total != null ? `${previewDoc.total.toFixed(2)} ${previewDoc.currency ?? "€"}` : "—"}
+                          {previewDoc.total != null ? `${signedTotal(previewDoc)!.toFixed(2)} ${previewDoc.currency ?? "€"}` : "—"}
                         </span>
                       </div>
                       <div className="flex justify-between">
@@ -1097,7 +1099,7 @@ export function BibliotecaView() {
                     <p className="text-xs text-muted-foreground mb-3">{doc.company?.name ?? "—"}</p>
                     <div className="flex items-center justify-between">
                       <span className={cn("text-xs px-2 py-0.5 rounded-full font-medium", typeClass)}>{tTypes(doc.document_type as any)}</span>
-                      <span className="text-sm font-bold text-foreground">{doc.total != null ? doc.total.toFixed(2) : "—"} €</span>
+                      <span className="text-sm font-bold text-foreground">{doc.total != null ? signedTotal(doc)!.toFixed(2) : "—"} €</span>
                     </div>
                     <p className="text-xs text-muted-foreground mt-2">{doc.issue_date ? new Date(doc.issue_date).toLocaleDateString() : "—"}</p>
                   </Link>
