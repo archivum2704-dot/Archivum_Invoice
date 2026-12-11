@@ -7,6 +7,15 @@ import { LEGAL_VERSION } from "@/lib/legal/version"
 import { useTaxAuthorityMode } from "@/lib/hooks/use-tax-authority-mode"
 import { LegalConsentCheckbox } from "@/components/legal-consent"
 
+const ACCEPT_TIMEOUT_MS = 20_000
+
+function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const t = setTimeout(() => reject(new Error("timeout")), ms)
+    p.then((v) => { clearTimeout(t); resolve(v) }, (e) => { clearTimeout(t); reject(e) })
+  })
+}
+
 /**
  * Asks for the conditions in force once, then stays out of the way.
  *
@@ -33,14 +42,23 @@ export function LegalAcceptanceGate() {
 
   if (!needed || taxMode) return null
 
+  // Never leave the button spinning: a hang or a thrown error becomes a message.
   const accept = async () => {
     setSaving(true); setError(null)
-    const { error: err } = await createClient().auth.updateUser({
-      data: { legal_version: LEGAL_VERSION, legal_accepted_at: new Date().toISOString() },
-    })
-    setSaving(false)
-    if (err) { setError("No se pudo guardar la aceptación. Inténtalo de nuevo."); return }
-    setNeeded(false)
+    try {
+      const { error: err } = await withTimeout(
+        createClient().auth.updateUser({
+          data: { legal_version: LEGAL_VERSION, legal_accepted_at: new Date().toISOString() },
+        }),
+        ACCEPT_TIMEOUT_MS,
+      )
+      if (err) { setError("No se pudo guardar la aceptación. Inténtalo de nuevo."); return }
+      setNeeded(false)
+    } catch {
+      setError("No se pudo guardar la aceptación. Comprueba tu conexión y recarga la página.")
+    } finally {
+      setSaving(false)
+    }
   }
 
   return (
