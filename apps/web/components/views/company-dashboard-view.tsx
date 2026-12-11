@@ -18,6 +18,7 @@ import { useOrganization } from "@/lib/context/organization-context"
 import { useDocuments } from "@/lib/hooks/use-documents"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { signedTotal } from '@/lib/document-flow'
 
 const DOC_TYPE_LABELS: Record<string, string> = {
   invoice_issued:   'Factura emitida',
@@ -220,7 +221,7 @@ export function CompanyDashboardView() {
                     </td>
                     <td className="px-6 py-4 text-right font-bold text-foreground">
                       {doc.total != null
-                        ? doc.total.toLocaleString('es-ES', { minimumFractionDigits: 2 }) + ' €'
+                        ? signedTotal(doc)!.toLocaleString('es-ES', { minimumFractionDigits: 2 }) + ' €'
                         : '—'}
                     </td>
                   </tr>

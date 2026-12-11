@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils"
 import { isPaymentMethod } from "@/lib/payment-methods"
 import { useOrganization } from "@/lib/context/organization-context"
 import { useLinkedStatuses } from "@/lib/hooks/use-linked-status"
+import { amountSign } from "@/lib/document-flow"
 import type { Database, DocumentType } from "@/lib/supabase/types"
 
 // ── Types ──────────────────────────────────────────────────────────────────────
@@ -566,19 +567,19 @@ export function FacturaView({ id }: FacturaViewProps) {
                 {doc.subtotal != null && (
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">Subtotal</span>
-                    <span className="font-medium">{formatAmount(doc.subtotal, doc.currency)}</span>
+                    <span className="font-medium">{formatAmount(amountSign(doc) * Math.abs(Number(doc.subtotal)), doc.currency)}</span>
                   </div>
                 )}
                 {doc.tax_amount != null && (
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">IVA{doc.tax_rate != null && !(doc.items?.length) ? ` (${doc.tax_rate}%)` : ""}</span>
-                    <span className="font-medium">{formatAmount(doc.tax_amount, doc.currency)}</span>
+                    <span className="font-medium">{formatAmount(amountSign(doc) * Math.abs(Number(doc.tax_amount)), doc.currency)}</span>
                   </div>
                 )}
                 {doc.total != null && (
                   <div className="flex justify-between text-sm font-bold border-t border-border pt-2 mt-1">
                     <span>{tFields("amount")}</span>
-                    <span className="text-primary text-base">{formatAmount(doc.total, doc.currency)}</span>
+                    <span className="text-primary text-base">{formatAmount(amountSign(doc) * Math.abs(Number(doc.total)), doc.currency)}</span>
                   </div>
                 )}
               </div>

@@ -9,7 +9,7 @@ import { useOrganization } from "@/lib/context/organization-context"
 import { useDocuments } from "@/lib/hooks/use-documents"
 import { useAccessContext } from "@/lib/hooks/use-access"
 import { canAccess } from "@/lib/permissions"
-import { isExpenseDoc } from "@/lib/document-flow"
+import { isExpenseDoc, signedTotal } from "@/lib/document-flow"
 import type { DocumentStatus } from "@/lib/supabase/types"
 
 const STATUS_STYLES: Record<DocumentStatus, string> = {
@@ -50,7 +50,8 @@ export function FacturasCompraView() {
 
   const fmt = (n: number) => n.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €"
   const sum = (status: DocumentStatus) =>
-    purchases.filter(d => d.status === status).reduce((acc, d) => acc + (d.total ?? 0), 0)
+    // Con signo, como las filas: una compra es dinero que sale.
+    purchases.filter(d => d.status === status).reduce((acc, d) => acc + (signedTotal(d) ?? 0), 0)
   const count = (status: DocumentStatus) => purchases.filter(d => d.status === status).length
 
   const cards = [
@@ -136,7 +137,7 @@ export function FacturasCompraView() {
                   <td className="px-5 py-3 text-muted-foreground tabular-nums">
                     {d.issue_date ? new Date(`${d.issue_date}T00:00:00`).toLocaleDateString(locale) : "—"}
                   </td>
-                  <td className="px-5 py-3 text-right font-semibold text-foreground tabular-nums">{fmt(d.total ?? 0)}</td>
+                  <td className="px-5 py-3 text-right font-semibold text-foreground tabular-nums">{fmt(signedTotal(d) ?? 0)}</td>
                   <td className="px-5 py-3">
                     <span className={cn("px-2 py-0.5 rounded-full text-xs font-medium", STATUS_STYLES[d.status])}>
                       {tStatus(d.status)}
