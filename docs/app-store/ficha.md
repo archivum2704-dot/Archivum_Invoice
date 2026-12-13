@@ -78,17 +78,41 @@ Archivum también funciona en el navegador, en archivum.es, con la misma cuenta.
 
 ## Información para la revisión de App Review
 
-- **Iniciar sesión**: la cuenta de demostración creada para Google Play (correo y contraseña; no se escriben aquí).
-- **Notas** (en inglés):
+App Review pidió más información el 25 de noviembre (norma 2.1, *Information Needed*). Para reenviar:
+
+- **Iniciar sesión** (campos de usuario y contraseña): una cuenta de dueño de empresa, pestaña «Empresa», **sin verificación en dos pasos**, con datos de ejemplo y **en un plan de pago** (`apps/web/scripts/grant-plan/dar-plan.sql`), para que el revisor vea todas las funciones.
+- **Segunda cuenta** (tipo «Usuario»): un miembro del equipo de esa empresa, con su código de empresa. Va en las notas porque Apple pide credenciales de cada tipo de cuenta.
+- **Adjunto**: la grabación de pantalla en un iPhone físico con el iOS más reciente.
+- **Notas** (en inglés; caben en el límite de 4.000 caracteres; cambiar los corchetes por los datos reales):
 
 ```
-Archivum is an invoicing and document management service for small businesses in Spain.
+1. SCREEN RECORDING
+Attached in this section (recorded on a physical iPhone with the latest iOS). It starts at app launch and shows: account registration, login, the main features, plans in the app and account deletion.
 
-Sign in with the demo account provided above (use the "Empresa" tab on the login screen).
+2. PURPOSE AND AUDIENCE
+Archivum is an invoicing and document management service for self-employed people (autónomos) and small businesses in Spain. It replaces spreadsheets and paper folders: users issue invoices from orders and delivery notes, photograph receipts and purchase invoices, keep clients, suppliers and stock in one place, and give their accountant read-only access. Invoices are prepared for Spain's VERI*FACTU e-invoicing rules (chained fingerprint and verification QR code). Anyone can create an account; it is not built for one specific company.
 
-The app does not sell anything: there are no in-app purchases and no links to external purchases. Accounts and their plans are managed by the business outside the app, as with other multiplatform business services (guideline 3.1.3(b)).
+3. HOW TO USE THE APP
+- Sign in with the demo account in the Sign-In Information fields, on the "Empresa" tab of the login screen. It is a business owner account with sample data and a paid plan, and two-step verification is off.
+- Second account type: team members invited by a business sign in on the "Usuario" tab with their email, password and the company code. Demo team member: [EMAIL] / [PASSWORD], company code [CODE].
+- Main features: the bottom tabs are Inicio (overview, upload a photo or PDF, and shortcuts to Facturación for invoices and Inventario for stock), Biblioteca (documents split into sales and purchases), Buscar (search), Clientes (clients and suppliers), Equipo (team) and Ajustes (settings).
+- New accounts can be created from "Regístrate" on the login screen; they start with 30 days of every feature at no cost.
+- Account deletion: Ajustes (Settings) → Zona de peligro (Danger zone) → Eliminar mi cuenta (Delete my account). It deletes the account immediately.
+- No sample files are needed; any photo or PDF works.
 
-Account deletion: Settings (Ajustes) → Danger zone → Delete account.
+4. EXTERNAL SERVICES
+- Supabase: authentication, database and file storage.
+- Vercel: hosting of our web API at www.archivum.es, which the app calls.
+- Resend: transactional email (password reset, invitations, sending invoices by email).
+- Spanish Tax Agency (AEAT) VERI*FACTU web service: invoice records are sent there only when the business enables it with its own digital certificate.
+- Stripe: payment processor for subscriptions, used only on our website. The app has no in-app purchases, sells nothing and does not link to any purchase page; existing customers simply sign in.
+- No AI services, analytics or advertising SDKs in the app.
+
+5. REGIONAL DIFFERENCES
+The app works the same in every region. It is in Spanish and English, and its tax features (Spanish VAT and VERI*FACTU) are designed for businesses in Spain.
+
+6. REGULATED ACTIVITY
+Archivum is invoicing software, not a financial or tax service: it does not hold money or file tax returns. Spanish law requires invoicing software makers to publish a statement of compliance, which is available at https://www.archivum.es/declaracion-responsable (issued by ARCHIVUM. VV, S.C., the company behind Archivum).
 ```
 
 ## Privacidad de la app (cuestionario)

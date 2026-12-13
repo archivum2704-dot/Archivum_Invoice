@@ -4,6 +4,7 @@ import { useColors } from "@/lib/colors";
 import { fonts } from "@/lib/typography";
 import { spacing } from "@/lib/spacing";
 import { radius } from "@/lib/radius";
+import { HIDE_PURCHASE_HINTS } from "@/lib/store-rules";
 
 /**
  * Plan/upgrade guidance shown inside the app.
@@ -16,6 +17,8 @@ import { radius } from "@/lib/radius";
 export function BillingNotice({ style }: { style?: StyleProp<ViewStyle> }) {
   const C = useColors();
   const { t } = useTranslation();
+  // iOS: no "manage your plan on the web" call to action (App Store 3.1.1).
+  if (HIDE_PURCHASE_HINTS) return null;
   return (
     <View
       style={[

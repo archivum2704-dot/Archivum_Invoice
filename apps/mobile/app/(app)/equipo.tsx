@@ -19,6 +19,7 @@ import { fonts } from "@/lib/typography";
 import { spacing } from "@/lib/spacing";
 import { radius } from "@/lib/radius";
 import { BillingNotice } from "@/components/BillingNotice";
+import { HIDE_PURCHASE_HINTS } from "@/lib/store-rules";
 import { APP_URL } from "@/lib/config";
 import { pricingParams, resolveEntitlements } from "@/lib/pricing";
 import { RequirePermission } from "@/components/RequirePermission";
@@ -73,10 +74,10 @@ function UpgradeModal({ visible, maxUsers, onClose, C, t }: { visible: boolean; 
           {maxUsers === 1 ? t("equipo.limitFree") : t("equipo.limitReached")}
         </Text>
         <Text style={{ fontFamily: fonts.regular, fontSize: 14, color: C.muted, textAlign: "center", paddingHorizontal: spacing.xl, lineHeight: 20, marginBottom: spacing.xl - 4 }}>
-          {maxUsers === 1 ? t("equipo.limitDescFree", pp) : t("equipo.limitDescPaid", { ...pp, max: maxUsers })}
+          {maxUsers === 1 ? t("equipo.limitDescFree", pp) : t(HIDE_PURCHASE_HINTS ? "equipo.limitDescPaidNoPrice" : "equipo.limitDescPaid", { ...pp, max: maxUsers })}
         </Text>
         <View style={{ marginHorizontal: spacing.xl, marginBottom: spacing.xl - 4, gap: spacing.sm }}>
-          {[t("equipo.limitBullet1", pp), t("equipo.limitBullet2", pp), t("equipo.limitBullet3", pp)].map((line) => (
+          {[t("equipo.limitBullet1", pp), t("equipo.limitBullet2", pp), ...(HIDE_PURCHASE_HINTS ? [] : [t("equipo.limitBullet3", pp)])].map((line) => (
             <View key={line} style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
               <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: C.blue }} />
               <Text style={{ fontFamily: fonts.regular, fontSize: 13, color: C.text }}>{line}</Text>
