@@ -116,7 +116,7 @@ export async function POST(req: NextRequest) {
         pricing: { price: docsPrice.data[0].id },
         quantity: newPacks,
         tax_rates: [iva],
-      } as any)
+      })
       await stripe.invoices.finalizeInvoice(invoice.id!, { auto_advance: false })
       const pm = (sub as any).default_payment_method as string | null | undefined
       try {

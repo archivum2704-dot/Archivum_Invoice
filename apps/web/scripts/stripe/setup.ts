@@ -49,7 +49,7 @@ if (!isLiveKey && LIVE) {
 const stripe = new Stripe(key, { apiVersion: '2026-04-22.dahlia' as any })
 
 /** Eventos que trata app/api/billing/webhook/route.ts. */
-const WEBHOOK_EVENTS: Stripe.WebhookEndpointCreateParams.EnabledEvent[] = [
+const WEBHOOK_EVENTS: Parameters<typeof stripe.webhookEndpoints.create>[0]['enabled_events'] = [
   'checkout.session.completed',
   'customer.subscription.updated',
   'customer.subscription.deleted',
@@ -115,7 +115,7 @@ async function checkPrices(): Promise<Map<string, string>> {
       unit_amount: cents(w.euros),
       lookup_key: w.lookupKey,
       tax_behavior: 'exclusive', // el IVA se suma aparte (lib/stripe-tax.ts)
-      ...(w.recurring && { recurring: { interval: 'month' } }),
+      ...(w.recurring && { recurring: { interval: 'month' as const } }),
       metadata: { archivum_lookup_key: w.lookupKey },
     })
     byKey.set(w.lookupKey, created.id)
@@ -223,7 +223,7 @@ async function checkPortal(prices: Map<string, string>) {
 }
 
 async function main() {
-  const account = await stripe.accounts.retrieve()
+  const account = await stripe.accounts.retrieveCurrent()
   console.log(`Cuenta ${account.id} (${account.settings?.dashboard?.display_name ?? 'sin nombre'}), modo ${isLiveKey ? 'REAL' : 'pruebas'}`)
   console.log(`Cobros activados: ${account.charges_enabled ? 'sí' : 'no'} · pagos al banco: ${account.payouts_enabled ? 'sí' : 'no'}`)
   if (isLiveKey && !account.charges_enabled) warn('la cuenta aún no puede cobrar en real: falta completar la activación en el panel de Stripe')
