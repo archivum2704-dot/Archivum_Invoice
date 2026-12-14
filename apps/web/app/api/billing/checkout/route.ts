@@ -118,7 +118,9 @@ export async function POST(req: NextRequest) {
       .single()
 
     const finalExtraUsers = extraUsers > 0 ? extraUsers : (orgExtras?.extra_users_quantity ?? 0)
-    const finalExtraDocs  = extraDocs  > 0 ? extraDocs  : (orgExtras?.extra_docs_quantity  ?? 0)
+    // Los bonos son de pago único: solo los que se piden ahora. Antes se
+    // volvían a cobrar los ya comprados al contratar de nuevo tras cancelar.
+    const finalExtraDocs  = extraDocs  > 0 ? extraDocs  : 0
 
     if (finalExtraUsers > 0 && usersPrice.data[0]) {
       lineItems.push({ price: usersPrice.data[0].id, quantity: finalExtraUsers })
