@@ -17,6 +17,7 @@ import { fonts } from "@/lib/typography";
 import { spacing } from "@/lib/spacing";
 import { radius } from "@/lib/radius";
 import { BillingNotice } from "@/components/BillingNotice";
+import { HIDE_PURCHASE_HINTS } from "@/lib/store-rules";
 import { RequirePermission } from "@/components/RequirePermission";
 import { ProductFormModal } from "@/components/ProductFormModal";
 import { Badge, Button, Card, EmptyState } from "@/components/ui";
@@ -163,7 +164,7 @@ function InventarioScreenContent() {
             <Lock size={26} color={C.blue} strokeWidth={1.75} />
           </View>
           <Text style={{ fontFamily: fonts.semibold, fontSize: 17, color: C.text, textAlign: "center" }}>{t("inventory.paywallTitle")}</Text>
-          <Text style={{ fontFamily: fonts.regular, fontSize: 14, color: C.muted, textAlign: "center", marginTop: spacing.sm }}>{t("inventory.paywallBody")}</Text>
+          <Text style={{ fontFamily: fonts.regular, fontSize: 14, color: C.muted, textAlign: "center", marginTop: spacing.sm }}>{t(HIDE_PURCHASE_HINTS ? "common.notInPlan" : "inventory.paywallBody")}</Text>
           <BillingNotice style={{ marginTop: spacing.xl - 4 }} />
         </View>
       </SafeAreaView>

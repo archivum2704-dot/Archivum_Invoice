@@ -11,6 +11,7 @@ import { supabase } from "@/lib/supabase";
 import { useTranslation } from "react-i18next";
 import { useColors } from "@/lib/colors";
 import { BillingNotice } from "@/components/BillingNotice";
+import { HIDE_PURCHASE_HINTS } from "@/lib/store-rules";
 import { APP_URL } from "@/lib/config";
 import { RequirePermission } from "@/components/RequirePermission";
 import { KeyboardModal } from "@/components/KeyboardModal";
@@ -254,7 +255,7 @@ function FacturacionScreenContent() {
         <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: spacing.xl }}>
           <View style={{ width: 56, height: 56, borderRadius: radius.lg, backgroundColor: C.blueL, alignItems: "center", justifyContent: "center", marginBottom: spacing.lg }}><Lock size={26} color={C.blue} strokeWidth={1.75} /></View>
           <Text style={{ fontFamily: fonts.semibold, fontSize: 17, color: C.text, textAlign: "center" }}>{t("invoicing.paywallTitle")}</Text>
-          <Text style={{ fontFamily: fonts.regular, fontSize: 14, color: C.muted, textAlign: "center", marginTop: spacing.sm }}>{t("invoicing.paywallBody")}</Text>
+          <Text style={{ fontFamily: fonts.regular, fontSize: 14, color: C.muted, textAlign: "center", marginTop: spacing.sm }}>{t(HIDE_PURCHASE_HINTS ? "common.notInPlan" : "invoicing.paywallBody")}</Text>
           <BillingNotice style={{ marginTop: spacing.xl - 4 }} />
         </View>
       </SafeAreaView>

@@ -15,6 +15,15 @@ import { LegalConsentCheckbox } from "@/components/LegalConsent";
  * conditions in force (created before 3 Nov 2026, or LEGAL_VERSION changed)
  * accept them once. The record is the user's metadata, as on sign-up.
  */
+const ACCEPT_TIMEOUT_MS = 20_000;
+
+function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const t = setTimeout(() => reject(new Error("timeout")), ms);
+    p.then((v) => { clearTimeout(t); resolve(v); }, (e) => { clearTimeout(t); reject(e); });
+  });
+}
+
 export function LegalAcceptanceGate() {
   const C = useColors();
   const [needed, setNeeded] = useState(false);
@@ -28,14 +37,26 @@ export function LegalAcceptanceGate() {
     });
   }, []);
 
+  // The button must never spin forever. The 1.0.1 build (versionCode 3) ships
+  // a bundle older than the 19 Nov auth-listener fix: there updateUser waits
+  // for a listener that waits for Supabase's own lock, and the promise never
+  // settles. A timeout and try/finally turn any hang or throw into a message.
   const accept = async () => {
     setSaving(true); setError(null);
-    const { error: err } = await supabase.auth.updateUser({
-      data: { legal_version: LEGAL_VERSION, legal_accepted_at: new Date().toISOString() },
-    });
-    setSaving(false);
-    if (err) { setError("No se pudo guardar la aceptación. Inténtalo de nuevo."); return; }
-    setNeeded(false);
+    try {
+      const { error: err } = await withTimeout(
+        supabase.auth.updateUser({
+          data: { legal_version: LEGAL_VERSION, legal_accepted_at: new Date().toISOString() },
+        }),
+        ACCEPT_TIMEOUT_MS,
+      );
+      if (err) { setError("No se pudo guardar la aceptación. Inténtalo de nuevo."); return; }
+      setNeeded(false);
+    } catch {
+      setError("No se pudo guardar la aceptación. Comprueba tu conexión, cierra la app del todo y vuelve a abrirla.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (

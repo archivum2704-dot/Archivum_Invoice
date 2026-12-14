@@ -24,6 +24,7 @@ import { fonts } from "@/lib/typography";
 import { spacing } from "@/lib/spacing";
 import { radius } from "@/lib/radius";
 import { BillingNotice } from "@/components/BillingNotice";
+import { HIDE_PURCHASE_HINTS } from "@/lib/store-rules";
 import { RequirePermission } from "@/components/RequirePermission";
 import { KeyboardModal } from "@/components/KeyboardModal";
 import { pricingParams, resolveEntitlements } from "@/lib/pricing";
@@ -97,7 +98,7 @@ function UpgradeModal({ visible, maxCompanies, onClose, C, t }: { visible: boole
           {t("empresas.limitDesc", { ...pp, max: maxCompanies })}
         </Text>
         <View style={{ marginHorizontal: spacing.xl, marginBottom: spacing.xl - 4, gap: spacing.sm }}>
-          {[t("empresas.limitBullet1", pp), t("empresas.limitBullet2", pp), t("empresas.limitBullet3", pp)].map((line) => (
+          {[t("empresas.limitBullet1", pp), t("empresas.limitBullet2", pp), ...(HIDE_PURCHASE_HINTS ? [] : [t("empresas.limitBullet3", pp)])].map((line) => (
             <View key={line} style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
               <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: C.blue }} />
               <Text style={{ fontFamily: fonts.regular, fontSize: 13, color: C.text }}>{line}</Text>

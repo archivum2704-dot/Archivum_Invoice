@@ -28,6 +28,7 @@ import { spacing } from "@/lib/spacing";
 import { radius } from "@/lib/radius";
 import { useShadows } from "@/lib/shadows";
 import { BillingNotice } from "@/components/BillingNotice";
+import { HIDE_PURCHASE_HINTS } from "@/lib/store-rules";
 import { APP_URL } from "@/lib/config";
 import { ADDONS, PLANS, type PlanId } from "@/lib/pricing";
 import { parseApiResponse } from "@/lib/api";
@@ -672,7 +673,7 @@ export default function AjustesScreen() {
                   <Text style={{ fontFamily: fonts.semibold, fontSize: 14, color: C.text }}>
                     {plan ? `Plan ${PLANS[plan.subscription_plan].name}` : t("ajustes.plan.title")}
                   </Text>
-                  {plan && (
+                  {plan && !HIDE_PURCHASE_HINTS && (
                     <Text style={{ fontFamily: fonts.regular, fontSize: 11, color: C.muted, marginTop: 1 }}>
                       {PLANS[plan.subscription_plan].price === 0 ? t("ajustes.plan.freeForever") : PLANS[plan.subscription_plan].priceLabel}
                     </Text>
