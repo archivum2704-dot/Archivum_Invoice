@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
     )
     const { data: org } = await admin
       .from('organizations')
-      .select('stripe_subscription_id, subscription_status')
+      .select('stripe_subscription_id, subscription_status, extra_docs_quantity')
       .eq('id', orgId)
       .single()
 
@@ -61,7 +61,6 @@ export async function POST(req: NextRequest) {
     const items: { id?: string; price?: string; quantity: number; deleted?: boolean; tax_rates?: string[] }[] = []
 
     const existingUsersItem     = sub.items.data.find(i => i.price.lookup_key === PRICES.extraUsers)
-    const existingDocsItem      = sub.items.data.find(i => i.price.lookup_key === PRICES.extraDocs)
     const existingCompaniesItem = sub.items.data.find(i => i.price.lookup_key === PRICES.extraCompanies)
 
     // Extra users
@@ -73,15 +72,6 @@ export async function POST(req: NextRequest) {
       items.push({ id: existingUsersItem.id, quantity: 0, deleted: true })
     }
 
-    // Extra docs
-    if (extraDocs > 0) {
-      existingDocsItem
-        ? items.push({ id: existingDocsItem.id, quantity: extraDocs })
-        : docsPrice.data[0] && items.push({ price: docsPrice.data[0].id, quantity: extraDocs })
-    } else if (existingDocsItem) {
-      items.push({ id: existingDocsItem.id, quantity: 0, deleted: true })
-    }
-
     // Extra companies
     if (extraCompanies > 0) {
       existingCompaniesItem
@@ -91,13 +81,62 @@ export async function POST(req: NextRequest) {
       items.push({ id: existingCompaniesItem.id, quantity: 0, deleted: true })
     }
 
-    if (items.length === 0) {
+    // Bonos de documentos: pago único, no una línea de la suscripción.
+    // archivum_extra_docs_onetime es un precio one_time, y Stripe no admite
+    // precios de pago único entre las líneas de una suscripción: antes esta
+    // ruta fallaba al comprar un bono. extraDocs es el total de bonos que
+    // quiere tener la organización; se cobran solo los nuevos, en una factura
+    // aparte que se paga ya con la tarjeta de la suscripción. El webhook
+    // (invoice.payment_succeeded con metadata docs_packs) suma los documentos.
+    const newPacks = extraDocs - (org.extra_docs_quantity ?? 0)
+
+    if (items.length === 0 && newPacks <= 0) {
       return NextResponse.json({ ok: true, changed: false })
     }
 
     // IVA del 21 % en toda línea nueva (desde el 1 dic 2026, para todo el
     // mundo; las suscripciones antiguas lo reciben con /api/admin/apply-iva).
     const iva = await getIvaTaxRateId(stripe)
+
+    if (newPacks > 0) {
+      if (!docsPrice.data[0]) {
+        return NextResponse.json({ error: 'stripe_price_not_found', detail: PRICES.extraDocs }, { status: 500 })
+      }
+      const invoice = await stripe.invoices.create({
+        customer: sub.customer as string,
+        collection_method: 'charge_automatically',
+        pending_invoice_items_behavior: 'exclude',
+        auto_advance: false,
+        description: 'Bono de documentos Archivum',
+        metadata: { org_id: orgId, docs_packs: String(newPacks) },
+      })
+      await stripe.invoiceItems.create({
+        customer: sub.customer as string,
+        invoice: invoice.id,
+        pricing: { price: docsPrice.data[0].id },
+        quantity: newPacks,
+        tax_rates: [iva],
+      })
+      await stripe.invoices.finalizeInvoice(invoice.id!, { auto_advance: false })
+      const pm = (sub as any).default_payment_method as string | null | undefined
+      try {
+        await stripe.invoices.pay(invoice.id!, pm ? { payment_method: pm } : {})
+      } catch (err: any) {
+        await stripe.invoices.voidInvoice(invoice.id!).catch(() => {})
+        if (err?.type === 'StripeCardError' || err?.code === 'card_declined' || err?.code === 'invoice_payment_intent_requires_action') {
+          return NextResponse.json({
+            error: 'payment_failed',
+            detail: 'No se ha podido cobrar el bono, así que no se ha añadido. Revisa la tarjeta en «Gestionar facturación» y vuelve a intentarlo.',
+          }, { status: 402 })
+        }
+        throw err
+      }
+    }
+
+    if (items.length === 0) {
+      return NextResponse.json({ ok: true, changed: true })
+    }
+
     for (const it of items) if (it.price) it.tax_rates = [iva]
 
     // error_if_incomplete: if the card is declined, Stripe rolls the change

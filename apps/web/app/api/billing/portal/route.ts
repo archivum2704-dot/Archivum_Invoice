@@ -50,6 +50,11 @@ export async function POST(req: NextRequest) {
     const session = await getStripe().billingPortal.sessions.create({
       customer: org.stripe_customer_id,
       return_url: `${APP_URL}/configuracion/billing`,
+      // Creada por scripts/stripe/setup.ts. Sin ella, Stripe usa la
+      // configuración por defecto del panel (y falla si nunca se guardó).
+      ...(process.env.STRIPE_PORTAL_CONFIGURATION_ID && {
+        configuration: process.env.STRIPE_PORTAL_CONFIGURATION_ID,
+      }),
     })
 
     return NextResponse.json({ url: session.url })
