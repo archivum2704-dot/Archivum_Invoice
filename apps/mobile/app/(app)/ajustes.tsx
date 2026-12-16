@@ -11,6 +11,7 @@ import {
   Bell, LogOut, ChevronRight, CreditCard, FileText,
   CheckCircle, AlertTriangle, XCircle, Clock, HelpCircle, Info,
   ShieldCheck, Pencil, X, ImageOff, Upload, Trash2, FileCheck2, UserX,
+  Fingerprint, ScanFace,
 } from "lucide-react-native";
 import * as Clipboard from "expo-clipboard";
 import Constants from "expo-constants";
@@ -34,6 +35,9 @@ import { ADDONS, PLANS, type PlanId } from "@/lib/pricing";
 import { parseApiResponse } from "@/lib/api";
 import { KeyboardModal } from "@/components/KeyboardModal";
 import { DeleteAccountModal } from "@/components/DeleteAccountModal";
+import {
+  authenticate, getBiometricSupport, isBiometricLockEnabled, setBiometricLock, type BiometricSupport,
+} from "@/lib/biometric";
 import { Button, Card, Badge, Input, type BadgeTone } from "@/components/ui";
 
 function SectionLabel({ children, C }: { children: string; C: Colors }) {
@@ -523,6 +527,47 @@ export default function AjustesScreen() {
     try { await AsyncStorage.setItem("@archivum/notifications", String(val)); } catch {}
   };
 
+  // Biometric unlock: only offered when the phone has it set up (and the
+  // build carries the native module, 1.0.2 onwards).
+  const userId = session?.user?.id ?? null;
+  const [bioSupport, setBioSupport] = useState<BiometricSupport | null>(null);
+  const [bioOn,      setBioOn]      = useState(false);
+  const [bioBusy,    setBioBusy]    = useState(false);
+  useEffect(() => {
+    if (!userId) return;
+    let alive = true;
+    void (async () => {
+      const [support, on] = await Promise.all([getBiometricSupport(), isBiometricLockEnabled(userId)]);
+      if (!alive) return;
+      setBioSupport(support);
+      setBioOn(on);
+    })();
+    return () => { alive = false; };
+  }, [userId]);
+
+  const toggleBiometric = async (val: boolean) => {
+    if (!userId || bioBusy) return;
+    setBioBusy(true);
+    try {
+      if (val) {
+        // Prove it works before relying on it, so nobody locks themselves out.
+        const res = await authenticate(t("biometric.setting.confirm"), t("common.cancel"));
+        if (res !== "ok") {
+          if (res !== "cancelled") Alert.alert(t("common.error"), t("biometric.setting.failed"));
+          return;
+        }
+      }
+      await setBiometricLock(userId, val);
+      setBioOn(val);
+    } catch {
+      Alert.alert(t("common.error"), t("biometric.setting.failed"));
+    } finally {
+      setBioBusy(false);
+    }
+  };
+  const bioMethod = t(`biometric.method.${bioSupport?.kind ?? "generic"}`);
+  const BioIcon = bioSupport?.kind === "faceId" || bioSupport?.kind === "face" ? ScanFace : Fingerprint;
+
   useEffect(() => {
     if (!org?.id) return;
     (async () => {
@@ -808,7 +853,10 @@ export default function AjustesScreen() {
               </View>
             </View>
 
-            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: spacing.md + 2 }}>
+            <View style={{
+              flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: spacing.md + 2,
+              borderBottomWidth: bioSupport?.available ? 1 : 0, borderBottomColor: C.border,
+            }}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm - 2 }}>
                 <Bell size={15} color={C.muted} strokeWidth={1.75} />
                 <Text style={{ fontFamily: fonts.medium, fontSize: 13, color: C.text }}>{t("ajustes.preferences.notifications")}</Text>
@@ -820,6 +868,25 @@ export default function AjustesScreen() {
                 thumbColor="#FFFFFF"
               />
             </View>
+
+            {bioSupport?.available && (
+              <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: spacing.md + 2, gap: spacing.md }}>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm - 2 }}>
+                    <BioIcon size={15} color={C.muted} strokeWidth={1.75} />
+                    <Text style={{ fontFamily: fonts.medium, fontSize: 13, color: C.text }}>{t("biometric.setting.label", { method: bioMethod })}</Text>
+                  </View>
+                  <Text style={{ fontFamily: fonts.regular, fontSize: 12, color: C.muted, lineHeight: 16 }}>{t("biometric.setting.hint")}</Text>
+                </View>
+                <Switch
+                  value={bioOn}
+                  disabled={bioBusy}
+                  onValueChange={(v) => { void toggleBiometric(v); }}
+                  trackColor={{ false: C.border, true: C.blue }}
+                  thumbColor="#FFFFFF"
+                />
+              </View>
+            )}
           </Card>
         </View>
 

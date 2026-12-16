@@ -880,5 +880,29 @@
       "retry": "Reintentar",
       "signOut": "Cerrar sesión"
     }
+  },
+  "biometric": {
+    "method": {
+      "faceId": "Face ID",
+      "touchId": "Touch ID",
+      "face": "tu cara",
+      "fingerprint": "tu huella",
+      "generic": "tu huella o tu cara"
+    },
+    "prompt": "Desbloquear Archivum",
+    "setting": {
+      "label": "Desbloquear con {{method}}",
+      "hint": "Se pide al abrir la app y al volver tras 5 minutos fuera.",
+      "confirm": "Confirma para activarlo",
+      "failed": "No se pudo comprobar. No se ha activado."
+    },
+    "lock": {
+      "title": "Archivum está bloqueada",
+      "body": "Usa {{method}} para ver tus documentos.",
+      "unlock": "Desbloquear con {{method}}",
+      "usePassword": "Entrar con tu contraseña",
+      "failed": "No se ha reconocido. Inténtalo otra vez o entra con tu contraseña.",
+      "unavailable": "Este móvil ya no tiene huella ni cara configuradas. Entra con tu contraseña."
+    }
   }
 }

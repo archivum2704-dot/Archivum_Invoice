@@ -880,5 +880,29 @@
       "retry": "Try again",
       "signOut": "Sign out"
     }
+  },
+  "biometric": {
+    "method": {
+      "faceId": "Face ID",
+      "touchId": "Touch ID",
+      "face": "face unlock",
+      "fingerprint": "your fingerprint",
+      "generic": "your fingerprint or face"
+    },
+    "prompt": "Unlock Archivum",
+    "setting": {
+      "label": "Unlock with {{method}}",
+      "hint": "Asked when the app opens and after 5 minutes away.",
+      "confirm": "Confirm to turn it on",
+      "failed": "Could not verify. It was not turned on."
+    },
+    "lock": {
+      "title": "Archivum is locked",
+      "body": "Use {{method}} to see your documents.",
+      "unlock": "Unlock with {{method}}",
+      "usePassword": "Sign in with your password",
+      "failed": "Not recognised. Try again or sign in with your password.",
+      "unavailable": "This phone no longer has a fingerprint or face set up. Sign in with your password."
+    }
   }
 }
