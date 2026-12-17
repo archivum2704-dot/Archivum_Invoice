@@ -92,9 +92,10 @@ function useAdminStats(from: string, to: string) {
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-const PLAN_LABELS: Record<string, string> = { free: 'Gratuito', starter: 'Starter', business: 'Business', pro: 'Pro' }
+const PLAN_LABELS: Record<string, string> = { free: 'Sin plan', basico: 'Básico', starter: 'Starter', business: 'Business', pro: 'Pro' }
 const PLAN_COLORS: Record<string, string> = {
   free:     'bg-muted text-muted-foreground border-border',
+  basico:   'bg-emerald-50 text-emerald-700 border-emerald-200',
   starter:  'bg-blue-50 text-blue-700 border-blue-200',
   business: 'bg-purple-50 text-purple-700 border-purple-200',
   pro:      'bg-amber-50 text-amber-700 border-amber-200',
@@ -235,7 +236,7 @@ function EditOrgModal({ org, onClose, onSaved }: { org: AdminOrg; onClose: () =>
             <div>
               <label className={labelCls}>Plan</label>
               <select className={inputCls} {...field('subscription_plan')}>
-                {(['free', 'starter', 'business', 'pro'] as PlanId[]).map(p => (
+                {(['free', 'basico', 'starter', 'business', 'pro'] as PlanId[]).map(p => (
                   <option key={p} value={p}>{PLAN_LABELS[p]}</option>
                 ))}
               </select>
@@ -494,7 +495,7 @@ function OrgsTab({ orgs, onRefresh }: { orgs: AdminOrg[]; onRefresh: () => void 
         </div>
         <select className={selectCls} value={planFilter} onChange={e => setPlan(e.target.value)}>
           <option value="all">Todos los planes</option>
-          {['free', 'starter', 'business', 'pro'].map(p => (
+          {['free', 'basico', 'starter', 'business', 'pro'].map(p => (
             <option key={p} value={p}>{PLAN_LABELS[p]}</option>
           ))}
         </select>
@@ -1321,7 +1322,7 @@ export default function AdminDashboardPage() {
           <div className="bg-card border border-border rounded-xl p-5">
             <h2 className="text-sm font-semibold text-foreground mb-4">Distribución por plan</h2>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              {(['free', 'starter', 'business', 'pro'] as PlanId[]).map(p => {
+              {(['free', 'basico', 'starter', 'business', 'pro'] as PlanId[]).map(p => {
                 const count = orgs.filter(o => (o.subscription_plan ?? 'free') === p).length
                 const pct   = orgs.length ? Math.round((count / orgs.length) * 100) : 0
                 return (

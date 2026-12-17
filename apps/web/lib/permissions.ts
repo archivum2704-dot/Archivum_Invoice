@@ -32,10 +32,14 @@ export type AccessContext = {
   isViewer: boolean
   /** Has upload rights on at least one assigned client */
   canUploadSomewhere: boolean
+  /** The plan includes orders and delivery notes (not Básico). Unknown → true. */
+  planHasOrders: boolean
+  /** The plan includes inventory (not Básico). Unknown → true. */
+  planHasInventory: boolean
 }
 
 /** Reason a section is closed, so the notice can explain itself. */
-export type DenyReason = 'role' | 'noCompanies'
+export type DenyReason = 'role' | 'noCompanies' | 'plan'
 
 const ALWAYS = (): true => true
 
@@ -51,12 +55,14 @@ const RULES: Record<SectionId, (c: AccessContext) => true | DenyReason> = {
   facturacion:  ALWAYS,
 
   // Stock is an operational tool: useful to members, meaningless to auditors.
-  inventario:   c => c.isViewer ? 'role' : true,
+  // Básico (17 dic 2026) is invoicing and archive only: no stock, quotes or
+  // delivery notes. Checked before the role, so an admin is told it is the plan.
+  inventario:   c => !c.planHasInventory ? 'plan' : c.isViewer ? 'role' : true,
 
   // Quotes are commercial documents only admins draft, and a delivery note is
   // where a quote gets billed — same audience.
-  presupuestos: c => c.isOrgAdmin ? true : 'role',
-  albaranes:    c => c.isOrgAdmin ? true : 'role',
+  presupuestos: c => !c.planHasOrders ? 'plan' : c.isOrgAdmin ? true : 'role',
+  albaranes:    c => !c.planHasOrders ? 'plan' : c.isOrgAdmin ? true : 'role',
 
   // Uploading needs both a role that may write and a client to write into.
   subir: c => {

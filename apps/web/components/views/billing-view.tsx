@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react"
 import {
   CreditCard, Users, FileText, Building2, CheckCircle2,
   AlertTriangle, XCircle, Clock, ChevronUp, ChevronDown,
-  ExternalLink, HardDrive, Zap,
+  ExternalLink, Zap,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useOrganization } from "@/lib/context/organization-context"
@@ -328,7 +328,7 @@ export function BillingView() {
       )}
 
       {/* ── Plan cards ────────────────────────────────────────────────────── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         {PAID_PLANS.map(plan => {
           const isCurrent = plan.id === currentPlanId
           const isPaid    = plan.price > 0
@@ -391,13 +391,13 @@ export function BillingView() {
                 </div>
                 <div className="bg-muted/60 rounded-xl p-2.5 text-center">
                   <FileText className="w-3.5 h-3.5 mx-auto mb-0.5 text-muted-foreground" />
-                  <p className="text-sm font-bold text-foreground">{plan.docsPerMonth}</p>
-                  <p className="text-[10px] text-muted-foreground leading-tight">docs/mes</p>
+                  <p className="text-sm font-bold text-foreground">{plan.docs.toLocaleString("es-ES")}</p>
+                  <p className="text-[10px] text-muted-foreground leading-tight">documentos</p>
                 </div>
                 <div className="bg-muted/60 rounded-xl p-2.5 text-center">
-                  <HardDrive className="w-3.5 h-3.5 mx-auto mb-0.5 text-muted-foreground" />
-                  <p className="text-sm font-bold text-foreground">{plan.storageGB}</p>
-                  <p className="text-[10px] text-muted-foreground leading-tight">GB</p>
+                  <Building2 className="w-3.5 h-3.5 mx-auto mb-0.5 text-muted-foreground" />
+                  <p className="text-sm font-bold text-foreground">{plan.records.toLocaleString("es-ES")}</p>
+                  <p className="text-[10px] text-muted-foreground leading-tight">clientes y proveedores</p>
                 </div>
               </div>
 
@@ -530,7 +530,7 @@ export function BillingView() {
           <div className="space-y-1">
             <div className="flex items-center justify-between mb-2">
               <span className="flex items-center gap-2 text-sm text-foreground">
-                <Building2 className="w-4 h-4 text-muted-foreground" /> Clientes
+                <Building2 className="w-4 h-4 text-muted-foreground" /> Clientes y proveedores
               </span>
               <span className="text-xs text-muted-foreground">máx. {billing?.maxCompanies ?? "—"}</span>
             </div>
@@ -541,8 +541,8 @@ export function BillingView() {
           <div className="grid grid-cols-3 gap-3 pt-1">
             {[
               { label: "Plan", value: currentPlanId === "free" ? "Sin plan" : currentPlan.name },
-              { label: "Docs/mes", value: currentPlan.docsPerMonth.toLocaleString("es-ES") },
-              { label: "Almacenamiento", value: `${currentPlan.storageGB} GB` },
+              { label: "Documentos", value: currentPlan.docs.toLocaleString("es-ES") },
+              { label: "Clientes y proveedores", value: currentPlan.records.toLocaleString("es-ES") },
             ].map(s => (
               <div key={s.label} className="bg-muted/50 rounded-xl p-3 text-center">
                 <p className="text-sm font-bold text-foreground">{s.value}</p>

@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { resolveEntitlements } from "@/lib/pricing";
 import {
   View, Text, TouchableOpacity, ScrollView, TextInput,
   ActivityIndicator, Alert, BackHandler,
@@ -461,7 +462,7 @@ function SubirScreenContent() {
   const { t } = useTranslation();
   const C = useColors();
   // Folder creation is an admin action, the same rule Biblioteca applies.
-  const { orgId, isAdmin } = useAuth();
+  const { orgId, isAdmin, isPlatformAdmin } = useAuth();
   const [step, setStep] = useState(1);
 
   const [pickedFile, setPickedFile] = useState<PickedFile | null>(null);
@@ -515,16 +516,24 @@ function SubirScreenContent() {
   useEffect(() => {
     if (!orgId) return;
     (async () => {
-      const { data: org } = await supabase
-        .from("organizations")
-        .select("doc_quota_pool, subscription_status, current_period_end")
-        .eq("id", orgId).single();
+      const [{ data: org }, { count: docCount }] = await Promise.all([
+        supabase
+          .from("organizations")
+          .select("subscription_plan, subscription_status, current_period_end, trial_ends_at, extra_users_quantity, extra_docs_quantity, extra_companies_quantity")
+          .eq("id", orgId).single(),
+        supabase.from("documents").select("*", { count: "exact", head: true }).eq("organization_id", orgId),
+      ]);
       if (!org) return;
       const now = new Date();
       const periodEnd = org.current_period_end ? new Date(org.current_period_end) : null;
       const isExpired = ["canceled", "unpaid"].includes(org.subscription_status ?? "") && periodEnd && now > periodEnd;
       if (isExpired) { setQuotaOk(false); setQuotaMsg(t("subir.quotaExpired")); return; }
-      if ((org.doc_quota_pool ?? 0) <= 0) { setQuotaOk(false); setQuotaMsg(t("subir.quotaReached")); }
+      // Capacidad acumulada (17 dic 2026): documentos guardados frente al
+      // máximo del plan más los bonos. Los administradores de la plataforma no
+      // tienen límite.
+      if (!isPlatformAdmin && docCount != null && docCount >= resolveEntitlements(org).maxDocs) {
+        setQuotaOk(false); setQuotaMsg(t("subir.quotaReached"));
+      }
     })();
   }, [orgId]);
 

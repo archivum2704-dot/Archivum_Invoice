@@ -13,6 +13,7 @@ import { appOrigin } from '@/lib/app-origin'
 
 // Map PlanId → Stripe lookup key
 const PLAN_PRICE_KEY: Record<Exclude<PlanId, 'free'>, string> = {
+  basico:   PRICES.basico,
   starter:  PRICES.starter,
   business: PRICES.business,
   pro:      PRICES.pro,

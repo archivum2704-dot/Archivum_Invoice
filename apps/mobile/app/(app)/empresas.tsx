@@ -474,8 +474,9 @@ function EmpresasScreenContent() {
     ? resolveEntitlements(plan, { isPlatformAdmin }).maxCompanies
     : 999; // Don't block while the plan is loading
 
-  // The plan limits clients; suppliers do not count (20261015_company_kind.sql).
-  const clientCount = companies.filter(isClient).length;
+  // «Registros activos» (17 dic 2026): cuentan las fichas activas de clientes
+  // y proveedores (20261217_planes_basico.sql).
+  const clientCount = companies.filter(c => c.is_active !== false).length;
   const atLimit = plan != null && clientCount >= maxCompanies;
   const listed = companies.filter(c => hasRole(c, role));
 

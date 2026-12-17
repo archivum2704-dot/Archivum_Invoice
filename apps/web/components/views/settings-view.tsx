@@ -11,6 +11,7 @@ import { TutorialModal, resetTutorial } from "@/components/tutorial-modal"
 import { TutorialHelpButton } from "@/components/tutorial-help-button"
 import { CancellationModal } from "@/components/cancellation-modal"
 import { PLANS, ADDONS, type PlanId } from "@/lib/pricing"
+import { useBilling } from "@/lib/hooks/use-billing"
 import { ADMIN_EMAIL, SUPPORT_EMAIL } from '@/lib/contact'
 
 // ── Access code card ──────────────────────────────────────────────────────────
@@ -165,6 +166,7 @@ export function SettingsView() {
   const t = useTranslations("settings.organization")
   const tRoot = useTranslations("settings")
   const { currentOrg, refreshOrganization } = useOrganization()
+  const { billing: limits } = useBilling(currentOrg?.id ?? null)
 
   const [form, setForm] = useState({
     name:    currentOrg?.name ?? "",
@@ -317,8 +319,12 @@ export function SettingsView() {
         <Section title="Plan y facturación" description="Tu suscripción actual, uso de cuota y opciones de mejora.">
           {billing ? (() => {
             const plan = PLANS[billing.plan]
-            const monthlyDocs = plan.docsPerMonth
-            const quotaUsedPercent = Math.max(0, Math.min(100, Math.round(((monthlyDocs - billing.quotaPool) / monthlyDocs) * 100)))
+            // Capacidad acumulada (17 dic 2026): documentos guardados frente al
+            // máximo del plan más los bonos.
+            const docCapacity = limits?.maxDocs ?? plan.docs
+            const docsUsed = limits?.documentCount ?? billing.docCount
+            const docsLeft = Math.max(0, docCapacity - docsUsed)
+            const quotaUsedPercent = docCapacity > 0 ? Math.max(0, Math.min(100, Math.round((docsUsed / docCapacity) * 100))) : 100
             const periodEndLabel = billing.periodEnd
               ? new Date(billing.periodEnd).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" })
               : null
@@ -360,7 +366,7 @@ export function SettingsView() {
                         <FileText className="w-3.5 h-3.5" /> Documentos disponibles
                       </span>
                       <span className="text-muted-foreground">
-                        {billing.quotaPool.toLocaleString("es-ES")} restantes · el plan suma {monthlyDocs.toLocaleString("es-ES")} al mes
+                        {docsLeft.toLocaleString("es-ES")} restantes de {docCapacity.toLocaleString("es-ES")}
                       </span>
                     </div>
                     <div className="h-2 rounded-full bg-muted overflow-hidden">
@@ -405,7 +411,7 @@ export function SettingsView() {
                         <div key={p.id} className="flex items-center justify-between gap-4 px-4 py-3">
                           <div>
                             <p className="text-sm font-semibold text-foreground">{p.name} {p.badge && <span className="ml-1.5 text-[10px] font-bold uppercase tracking-wide text-primary bg-primary/10 px-1.5 py-0.5 rounded">{p.badge}</span>}</p>
-                            <p className="text-xs text-muted-foreground mt-0.5">{p.docsPerMonth.toLocaleString("es-ES")} docs/mes · {p.priceLabel}{p.price > 0 ? "/mes" : ""}</p>
+                            <p className="text-xs text-muted-foreground mt-0.5">{p.docs.toLocaleString("es-ES")} documentos · {p.records.toLocaleString("es-ES")} clientes y proveedores · {p.priceLabel}{p.price > 0 ? "/mes" : ""}</p>
                           </div>
                           <Link
                             href={`/configuracion/billing?plan=${p.id}`}

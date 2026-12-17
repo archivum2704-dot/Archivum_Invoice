@@ -35,13 +35,11 @@ export async function GET(req: NextRequest) {
     const [{ count: memberCount }, { count: documentCount }, clients] = await Promise.all([
       supabase.from('organization_members').select('*', { count: 'exact', head: true }).eq('organization_id', orgId),
       supabase.from('documents').select('*', { count: 'exact', head: true }).eq('organization_id', orgId),
-      // The plan limits clients; suppliers do not count (20261015_company_kind.sql).
-      supabase.from('companies').select('*', { count: 'exact', head: true }).eq('organization_id', orgId).neq('kind', 'supplier'),
+      // «Registros activos» (17 dic 2026): fichas activas de clientes y
+      // proveedores, todas cuentan (20261217_planes_basico.sql).
+      supabase.from('companies').select('*', { count: 'exact', head: true }).eq('organization_id', orgId).eq('is_active', true),
     ])
-    // Before that migration there is no `kind` column: every company is a client.
-    const companyCount = clients.error
-      ? (await supabase.from('companies').select('*', { count: 'exact', head: true }).eq('organization_id', orgId)).count
-      : clients.count
+    const companyCount = clients.count
 
     const { data: org } = await supabase
       .from('organizations')
@@ -60,7 +58,7 @@ export async function GET(req: NextRequest) {
 
     // Every limit comes from one place, so what this reports is exactly what
     // the create endpoints will enforce.
-    const { planId, isActive, maxUsers, maxDocs, maxCompanies } =
+    const { planId, isActive, hasOrders, hasInventory, maxUsers, maxDocs, maxCompanies } =
       resolveEntitlements(org, { isPlatformAdmin })
     const hasSubscription = isActive
 
@@ -78,6 +76,9 @@ export async function GET(req: NextRequest) {
       companyCount:         companyCount  ?? 0,
       maxUsers,
       maxDocs,
+      // Pedidos, albaranes e inventario: no entran en Básico.
+      hasOrders,
+      hasInventory,
       maxCompanies,
       hasSubscription,
       hasCustomer:          !!org?.stripe_customer_id,
