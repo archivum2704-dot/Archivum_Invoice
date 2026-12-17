@@ -22,6 +22,8 @@ export interface BillingStatus {
   /** 'app_store' | 'play_store' when the plan is paid through a store. */
   billingStore?: 'app_store' | 'play_store' | null
   isAdmin:             boolean
+  /** La prueba terminó sin contratar: hay que elegir un plan para seguir. */
+  paymentRequired?:    boolean
 }
 
 async function fetchBilling(orgId: string): Promise<BillingStatus> {

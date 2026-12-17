@@ -880,5 +880,14 @@
       "retry": "Reintentar",
       "signOut": "Cerrar sesión"
     }
+  },
+  "trialEnded": {
+    "title": "Tu prueba gratuita ha terminado",
+    "bodyAdmin": "Para seguir usando Archivum hay que contratar un plan. Contrátalo desde la versión web de Archivum, en un navegador, con tu misma cuenta.",
+    "bodyMember": "Para seguir usando Archivum, el propietario o un administrador de tu organización tiene que contratar un plan.",
+    "bodyIos": "Tu cuenta no tiene ahora mismo un plan activo, así que no puedes seguir usando Archivum.",
+    "nothingDeleted": "No se ha borrado nada: en cuanto la cuenta tenga un plan, recuperas todo lo que habías creado.",
+    "check": "Ya tengo un plan, comprobar",
+    "signOut": "Cerrar sesión"
   }
 }

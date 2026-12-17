@@ -1,0 +1,51 @@
+import { useState } from "react";
+import { View, Text, TouchableOpacity, ActivityIndicator } from "react-native";
+import { useTranslation } from "react-i18next";
+import { Lock } from "lucide-react-native";
+import { useColors } from "@/lib/colors";
+import { useAuth } from "@/context/auth-context";
+import { HIDE_PURCHASE_HINTS } from "@/lib/store-rules";
+
+/**
+ * Pantalla que sustituye a la app cuando la prueba de 30 días ha terminado y
+ * la organización no ha contratado un plan (paymentRequired en lib/pricing).
+ *
+ * La app no vende nada dentro (aún no hay compras de las tiendas), así que no
+ * enlaza al pago de la web: Apple (3.1.1) y Google Play lo restringen. En
+ * Android se dice dónde se contrata, como BillingNotice; en iOS solo se
+ * explica que la cuenta no tiene un plan activo. «Ya lo he contratado» vuelve
+ * a leer la organización, para entrar sin cerrar la app tras pagar en la web.
+ */
+export function TrialEndedScreen() {
+  const C = useColors();
+  const { t } = useTranslation();
+  const { refreshProfile, signOut, isAdmin } = useAuth();
+  const [checking, setChecking] = useState(false);
+
+  const body = HIDE_PURCHASE_HINTS
+    ? t("trialEnded.bodyIos")
+    : isAdmin ? t("trialEnded.bodyAdmin") : t("trialEnded.bodyMember");
+
+  return (
+    <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: C.bg, padding: 32, gap: 16 }}>
+      <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: C.segmentBg, alignItems: "center", justifyContent: "center" }}>
+        <Lock size={26} color={C.blue} />
+      </View>
+      <Text style={{ fontSize: 19, fontWeight: "700", color: C.text, textAlign: "center" }}>{t("trialEnded.title")}</Text>
+      <Text style={{ fontSize: 14, color: C.muted, textAlign: "center", lineHeight: 21 }}>{body}</Text>
+      <Text style={{ fontSize: 13, color: C.muted, textAlign: "center", lineHeight: 19 }}>{t("trialEnded.nothingDeleted")}</Text>
+      <TouchableOpacity
+        disabled={checking}
+        onPress={async () => { setChecking(true); await refreshProfile(); setChecking(false); }}
+        style={{ backgroundColor: C.blue, borderRadius: 12, paddingVertical: 12, paddingHorizontal: 28, opacity: checking ? 0.6 : 1, marginTop: 8 }}
+      >
+        {checking
+          ? <ActivityIndicator color="#fff" />
+          : <Text style={{ color: "#fff", fontWeight: "700", fontSize: 15 }}>{t("trialEnded.check")}</Text>}
+      </TouchableOpacity>
+      <TouchableOpacity onPress={() => { void signOut(); }}>
+        <Text style={{ color: C.muted, fontSize: 14 }}>{t("trialEnded.signOut")}</Text>
+      </TouchableOpacity>
+    </View>
+  );
+}

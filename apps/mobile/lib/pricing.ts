@@ -178,3 +178,33 @@ export function resolveEntitlements(
     maxCompanies: PAID_BASE_COMPANIES + extraCompanies,
   }
 }
+
+// ── Prueba terminada: hay que pagar (espejo de apps/web/lib/pricing.ts) ─────
+
+export type PaymentGateRow = {
+  subscription_plan: string | null
+  subscription_status: string | null
+  trial_ends_at?: string | null
+  stripe_subscription_id?: string | null
+}
+
+/**
+ * Si la organización tiene que contratar un plan para seguir usando la app.
+ * No hay plan gratuito (17 dic 2026): tras los 30 días de prueba del registro
+ * hay que pagar. El plan 'free' es el estado en que queda la organización al
+ * acabar la prueba sin contratar. Los administradores de la plataforma nunca
+ * quedan bloqueados.
+ */
+export function paymentRequired(
+  org: PaymentGateRow | null | undefined,
+  opts: { isPlatformAdmin?: boolean } = {},
+): boolean {
+  if (!org || opts.isPlatformAdmin) return false
+  const plan = org.subscription_plan ?? 'free'
+  if (plan === 'free') return true
+  return (
+    org.subscription_status === 'trialing' &&
+    !org.stripe_subscription_id &&
+    !!org.trial_ends_at && new Date(org.trial_ends_at).getTime() < Date.now()
+  )
+}

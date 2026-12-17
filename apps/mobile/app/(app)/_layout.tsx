@@ -11,11 +11,13 @@ import {
   Home, BookOpen, Search, Building2, Users, Settings, Lock,
 } from "lucide-react-native";
 import { LegalAcceptanceGate } from "@/components/LegalAcceptanceGate";
+import { TrialEndedScreen } from "@/components/TrialEndedScreen";
+import { paymentRequired } from "@/lib/pricing";
 
 export default function AppLayout() {
   const { t } = useTranslation();
   const C = useColors();
-  const { session, loading, profile, orgId, mfaPending, profileFailed, refreshProfile, signOut } = useAuth();
+  const { session, loading, profile, org, orgId, isPlatformAdmin, mfaPending, profileFailed, refreshProfile, signOut } = useAuth();
   const [retrying, setRetrying] = useState(false);
   const pathname = usePathname();
   const insets = useSafeAreaInsets();
@@ -84,6 +86,9 @@ export default function AppLayout() {
   // creates one). Existing users with an org land on the dashboard directly;
   // they can replay the tutorial from Ajustes.
   if (!orgId && !isOnboardingRoute) return <Redirect href="/(app)/onboarding" />;
+  // Prueba de 30 días terminada sin contratar: la app queda bloqueada hasta
+  // que la organización tenga un plan (decisión del 17 dic 2026).
+  if (orgId && !isOnboardingRoute && paymentRequired(org, { isPlatformAdmin })) return <TrialEndedScreen />;
 
   return (
     <>

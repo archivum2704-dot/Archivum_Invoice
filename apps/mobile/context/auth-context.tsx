@@ -25,6 +25,9 @@ interface Organization {
   logo_url: string | null;
   subscription_plan: string | null;
   subscription_status: string | null;
+  /** Fin de la prueba de 30 días del registro (bloqueo al acabar). */
+  trial_ends_at?: string | null;
+  stripe_subscription_id?: string | null;
 }
 
 type SignInResult = { error: string | null; mfaRequired: boolean };
@@ -148,7 +151,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (p.current_org_id) {
       const { data: o } = await supabase
         .from("organizations")
-        .select("id, name, access_code, cif, logo_url, subscription_plan, subscription_status")
+        .select("id, name, access_code, cif, logo_url, subscription_plan, subscription_status, trial_ends_at, stripe_subscription_id")
         .eq("id", p.current_org_id)
         .single();
       setOrg(o ?? null);
@@ -260,7 +263,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const upperCode = code.trim().toUpperCase();
       const { data: orgData } = await supabase
         .from("organizations")
-        .select("id, name, access_code, cif, logo_url, subscription_plan, subscription_status")
+        .select("id, name, access_code, cif, logo_url, subscription_plan, subscription_status, trial_ends_at, stripe_subscription_id")
         .eq("access_code", upperCode)
         .single();
 

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createClient as createAdminClient } from '@supabase/supabase-js'
-import { getStripe } from '@/lib/stripe'
+import { getStripe, isMissingStripeObject } from '@/lib/stripe'
 import { getBillingStore } from '@/lib/store-billing-server'
 import { serverError } from '@/lib/api-errors'
 
@@ -47,15 +47,24 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'no_subscription' }, { status: 400 })
     }
 
-    const session = await getStripe().billingPortal.sessions.create({
-      customer: org.stripe_customer_id,
-      return_url: `${APP_URL}/configuracion/billing`,
-      // Creada por scripts/stripe/setup.ts. Sin ella, Stripe usa la
-      // configuración por defecto del panel (y falla si nunca se guardó).
-      ...(process.env.STRIPE_PORTAL_CONFIGURATION_ID && {
-        configuration: process.env.STRIPE_PORTAL_CONFIGURATION_ID,
-      }),
-    })
+    let session
+    try {
+      session = await getStripe().billingPortal.sessions.create({
+        customer: org.stripe_customer_id,
+        return_url: `${APP_URL}/configuracion/billing`,
+        // Creada por scripts/stripe/setup.ts. Sin ella, Stripe usa la
+        // configuración por defecto del panel (y falla si nunca se guardó).
+        ...(process.env.STRIPE_PORTAL_CONFIGURATION_ID && {
+          configuration: process.env.STRIPE_PORTAL_CONFIGURATION_ID,
+        }),
+      })
+    } catch (err) {
+      // Id de cliente de la época de pruebas: no existe en la cuenta real.
+      if (isMissingStripeObject(err)) {
+        return NextResponse.json({ error: 'subscription_not_found' }, { status: 404 })
+      }
+      throw err
+    }
 
     return NextResponse.json({ url: session.url })
   } catch (err) {
