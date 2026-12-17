@@ -86,7 +86,7 @@ export async function POST(req: NextRequest) {
     if (customerId) {
       try {
         const existing = await getStripe().customers.retrieve(customerId)
-        if ((existing as { deleted?: boolean }).deleted) customerId = null
+        if ('deleted' in existing && existing.deleted) customerId = null
       } catch (err) {
         if (!isMissingStripeObject(err)) throw err
         console.warn(`[billing/checkout] stripe customer ${customerId} not found for org ${orgId}; creating a new one`)
