@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import {
   CreditCard, Users, FileText, Building2, CheckCircle2,
   AlertTriangle, XCircle, Clock, ChevronUp, ChevronDown,
@@ -164,6 +164,34 @@ export function BillingView() {
     : null
   const firstChargeDate = (keepTrialUntil ?? new Date(Date.now() + trialDays * 86_400_000))
     .toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" })
+
+  // Llegada desde Ajustes → «Comprar» de un complemento (?extra=docs|users) o
+  // «Mejorar» de un plan (?plan=business): deja la compra preparada. Con una
+  // suscripción de Stripe, el complemento se añade a ella; sin suscripción
+  // (prueba del registro o plan dado a mano) se contrata el plan con el
+  // complemento, porque los complementos van con una suscripción.
+  const extrasRef = useRef<HTMLDivElement>(null)
+  const preselected = useRef(false)
+  useEffect(() => {
+    if (preselected.current || !billing || storeName) return
+    preselected.current = true
+    const params = new URLSearchParams(window.location.search)
+    const extra = params.get("extra")
+    const planParam = params.get("plan")
+    const wantsPlan = planParam && planParam !== "free" && planParam in PLANS ? planParam : null
+    if (!extra && !wantsPlan) return
+    if (wantsPlan && wantsPlan !== currentPlanId) {
+      if (isActive) return // cambio de plan con suscripción: botón «Cambiar» de su tarjeta
+      setPendingPlanId(wantsPlan)
+    } else if (!isActive && currentPlanId !== "free") {
+      setPendingPlanId(currentPlanId)
+    } else if (!isActive) {
+      setPendingPlanId("starter")
+    }
+    if (extra === "docs") setExtraDocs(1)
+    if (extra === "users") setExtraUsers(1)
+    setTimeout(() => extrasRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 300)
+  }, [billing, storeName, isActive, currentPlanId])
 
   // Which plan to use for cost calculations
   const displayPlan = pendingPlan ?? currentPlan
@@ -497,7 +525,7 @@ export function BillingView() {
 
         {/* Extras */}
         {isOrgAdmin && showExtras && (
-          <div className="bg-card border border-border rounded-2xl p-6 flex flex-col">
+          <div ref={extrasRef} className="bg-card border border-border rounded-2xl p-6 flex flex-col scroll-mt-6">
             <div className="mb-5">
               <p className="text-sm font-semibold text-foreground">
                 {pendingPlan ? `Extras para el plan ${pendingPlan.name}` : "Extras"}
