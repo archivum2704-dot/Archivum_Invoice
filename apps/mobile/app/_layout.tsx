@@ -17,6 +17,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { AuthProvider } from "@/context/auth-context";
 import { ThemeProvider } from "@/context/theme-context";
+import { UpdatePrompt } from "@/components/UpdatePrompt";
 // Local supabase client (uses EXPO_PUBLIC_ env vars — avoids shared lib issues)
 import "@/lib/supabase";
 // i18n must be initialised before any component calls useTranslation()
@@ -50,6 +51,7 @@ export default function RootLayout() {
             <AuthProvider>
               <Stack screenOptions={{ headerShown: false }} />
               <StatusBar style="auto" />
+              <UpdatePrompt />
             </AuthProvider>
           </ThemeProvider>
         </SafeAreaProvider>
