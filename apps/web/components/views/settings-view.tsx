@@ -12,6 +12,7 @@ import { TutorialHelpButton } from "@/components/tutorial-help-button"
 import { CancellationModal } from "@/components/cancellation-modal"
 import { PLANS, ADDONS, type PlanId } from "@/lib/pricing"
 import { useBilling } from "@/lib/hooks/use-billing"
+import { BonusDocsCard } from "@/components/bonus-docs-card"
 import { ADMIN_EMAIL, SUPPORT_EMAIL } from '@/lib/contact'
 
 // ── Access code card ──────────────────────────────────────────────────────────
@@ -376,6 +377,13 @@ export function SettingsView() {
                       />
                     </div>
                   </div>
+
+                  {/* Documentos extra de bonos, aparte para que se vean */}
+                  <BonusDocsCard
+                    extraPacks={limits?.extraDocsQuantity}
+                    maxDocs={docCapacity}
+                    used={docsUsed}
+                  />
 
                   {/* Members */}
                   <div className="space-y-1.5">

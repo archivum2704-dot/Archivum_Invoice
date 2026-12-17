@@ -34,6 +34,8 @@ interface AdminOrg {
   storage_used_bytes: number
   member_count: number
   document_count: number
+  /** Documentos que caben: plan + bonos (resolveEntitlements). */
+  doc_capacity?: number
   invoice_count: number
   invoiced_total: number
   company_count: number
@@ -519,7 +521,7 @@ function OrgsTab({ orgs, onRefresh }: { orgs: AdminOrg[]; onRefresh: () => void 
                 <th className="text-left py-3 px-4 font-medium text-muted-foreground">Plan</th>
                 <th className="text-left py-3 px-4 font-medium text-muted-foreground">Estado</th>
                 <th className="text-center py-3 px-4 font-medium text-muted-foreground">Miembros</th>
-                <th className="text-center py-3 px-4 font-medium text-muted-foreground">Docs</th>
+                <th className="text-center py-3 px-4 font-medium text-muted-foreground" title="Documentos guardados / capacidad (plan + bonos)">Docs</th>
                 <th className="text-center py-3 px-4 font-medium text-muted-foreground">Clientes</th>
                 <th className="text-center py-3 px-4 font-medium text-muted-foreground">Facturas</th>
                 <th className="text-center py-3 px-4 font-medium text-muted-foreground">VeriFactu</th>
@@ -557,8 +559,11 @@ function OrgsTab({ orgs, onRefresh }: { orgs: AdminOrg[]; onRefresh: () => void 
                       /{(PLANS[(org.subscription_plan ?? 'free') as PlanId]?.users ?? 1) + org.extra_users_quantity}
                     </span>
                   </td>
-                  <td className="py-3 px-4 text-center">
-                    <span className="text-sm font-semibold text-foreground">{org.document_count}</span>
+                  <td className="py-3 px-4 text-center" title="Documentos guardados / capacidad (plan + bonos)">
+                    <span className="text-sm font-semibold text-foreground">{org.document_count.toLocaleString('es-ES')}</span>
+                    {org.doc_capacity != null && (
+                      <span className="text-xs text-muted-foreground">/{org.doc_capacity.toLocaleString('es-ES')}</span>
+                    )}
                   </td>
                   <td className="py-3 px-4 text-center">
                     <span className="text-sm font-semibold text-foreground">{org.company_count}</span>

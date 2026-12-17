@@ -11,7 +11,7 @@ import {
   Bell, LogOut, ChevronRight, CreditCard, FileText,
   CheckCircle, AlertTriangle, XCircle, Clock, HelpCircle, Info,
   ShieldCheck, Pencil, X, ImageOff, Upload, Trash2, FileCheck2, UserX,
-  Fingerprint, ScanFace,
+  Fingerprint, ScanFace, PackagePlus,
 } from "lucide-react-native";
 import * as Clipboard from "expo-clipboard";
 import Constants from "expo-constants";
@@ -31,7 +31,7 @@ import { useShadows } from "@/lib/shadows";
 import { BillingNotice } from "@/components/BillingNotice";
 import { HIDE_PURCHASE_HINTS } from "@/lib/store-rules";
 import { APP_URL } from "@/lib/config";
-import { ADDONS, PLANS, resolveEntitlements, type PlanId } from "@/lib/pricing";
+import { ADDONS, PLANS, bonusDocsUsage, resolveEntitlements, type PlanId } from "@/lib/pricing";
 import { parseApiResponse } from "@/lib/api";
 import { KeyboardModal } from "@/components/KeyboardModal";
 import { DeleteAccountModal } from "@/components/DeleteAccountModal";
@@ -767,6 +767,39 @@ export default function AjustesScreen() {
                   <UsageBar C={C} value={used} max={capacity} />
                   <Text style={{ fontFamily: fonts.regular, fontSize: 11, color: C.muted, marginTop: spacing.xs }}>
                     {t("ajustes.plan.baseMonthly", { count: planData.docs })}{bonusDocs > 0 ? t("ajustes.plan.bonusDocs", { count: bonusDocs }) : ""}
+                  </Text>
+                </View>
+              );
+            })()}
+
+            {/* Documentos extra de bonos: aparte, para que se vea lo que queda */}
+            {plan && (() => {
+              const bonus = bonusDocsUsage(plan.extra_docs_quantity, resolveEntitlements(plan).maxDocs, plan.document_count);
+              if (bonus.packs <= 0) return null;
+              return (
+                <View style={{ padding: spacing.md + 2, borderBottomWidth: 1, borderBottomColor: C.border, backgroundColor: C.blue + "12" }}>
+                  <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+                    <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm - 2 }}>
+                      <PackagePlus size={14} color={C.blue} strokeWidth={1.75} />
+                      <Text style={{ fontFamily: fonts.semibold, fontSize: 13, color: C.text }}>{t("ajustes.plan.bonusTitle")}</Text>
+                    </View>
+                    <Text style={{ fontFamily: fonts.semibold, fontSize: 12, color: C.blue }}>
+                      {t("ajustes.plan.bonusPacks", { count: bonus.packs, docs: bonus.total.toLocaleString() })}
+                    </Text>
+                  </View>
+                  <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: spacing.xs }}>
+                    <Text style={{ fontFamily: fonts.regular, fontSize: 12, color: C.text }}>
+                      {t("ajustes.plan.bonusSpent", { count: bonus.spent, value: bonus.spent.toLocaleString() })}
+                    </Text>
+                    <Text style={{ fontFamily: fonts.regular, fontSize: 12, color: C.muted }}>
+                      {t("ajustes.plan.bonusLeft", { left: bonus.left.toLocaleString(), total: bonus.total.toLocaleString() })}
+                    </Text>
+                  </View>
+                  <UsageBar C={C} value={bonus.spent} max={bonus.total} />
+                  <Text style={{ fontFamily: fonts.regular, fontSize: 11, color: C.muted, marginTop: spacing.xs }}>
+                    {bonus.spent > 0
+                      ? t("ajustes.plan.bonusInUse")
+                      : t("ajustes.plan.bonusNotYet", { count: bonus.planCapacity, value: bonus.planCapacity.toLocaleString() })}
                   </Text>
                 </View>
               );
