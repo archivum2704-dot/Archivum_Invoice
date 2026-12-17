@@ -637,7 +637,15 @@
         "unpaid": "Unpaid",
         "incomplete": "Incomplete",
         "paused": "Paused"
-      }
+      },
+      "bonusTitle": "Extra documents (packs)",
+      "bonusPacks_one": "{{count}} pack · {{docs}} docs",
+      "bonusPacks_other": "{{count}} packs · {{docs}} docs",
+      "bonusSpent_one": "{{value}} used",
+      "bonusSpent_other": "{{value}} used",
+      "bonusLeft": "{{left}} left of {{total}}",
+      "bonusInUse": "Your plan's documents are used up, so your packs are being used now. They don't expire.",
+      "bonusNotYet": "They start being used once your plan's {{value}} documents run out. They don't expire."
     },
     "preferences": {
       "language": "Language",

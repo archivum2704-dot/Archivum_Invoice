@@ -14,6 +14,7 @@ import { PLANS, PAID_PLANS, ADDONS } from "@/lib/pricing"
 import { storeLabel } from "@/lib/store-billing"
 import { LEGAL_VERSION } from "@/lib/legal/version"
 import Link from "next/link"
+import { BonusDocsCard } from "@/components/bonus-docs-card"
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 function formatDate(iso: string | null) {
@@ -526,6 +527,14 @@ export function BillingView() {
             </div>
             <ProgressBar value={billing?.documentCount ?? 0} max={billing?.maxDocs ?? 250} danger />
           </div>
+
+          {billing && (
+            <BonusDocsCard
+              extraPacks={billing.extraDocsQuantity}
+              maxDocs={billing.maxDocs}
+              used={billing.documentCount}
+            />
+          )}
 
           <div className="space-y-1">
             <div className="flex items-center justify-between mb-2">
