@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
-import { isTrialAvailable, resolveEntitlements } from '@/lib/pricing'
+import { isTrialAvailable, paymentRequired, resolveEntitlements } from '@/lib/pricing'
 import { getBillingStore } from '@/lib/store-billing-server'
 import { serverError } from '@/lib/api-errors'
 
@@ -87,6 +87,8 @@ export async function GET(req: NextRequest) {
       // Paid through the App Store or Google Play: managed in that store.
       billingStore:         await getBillingStore(supabase, orgId),
       isAdmin:              isPlatformAdmin || ['owner', 'admin'].includes(member?.role ?? ''),
+      // La prueba terminó sin contratar: la app queda bloqueada hasta pagar.
+      paymentRequired:      paymentRequired(org, { isPlatformAdmin }),
     })
   } catch (err) {
     return serverError('billing/status', err)

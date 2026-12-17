@@ -1,8 +1,7 @@
 /**
  * Archivum — Pricing constants (single source of truth)
  *
- * Planes base:
- *   free     →  0 €/mes  · 1 usuario                · 20  docs/mes (250/año  · 0,5 GB)
+ * Planes que se venden (no hay plan gratuito; 17 dic 2026):
  *   starter  → 14,99 €/mes · 2 usuarios (admin+gestor) · 75  docs/mes (900/año  · 1,8 GB)
  *   business → 19,99 €/mes · 2 usuarios (admin+gestor) · 200 docs/mes (2.400/año · 4,8 GB)
  *   pro      → 24,99 €/mes · 2 usuarios (admin+gestor) · 450 docs/mes (5.400/año · 10,8 GB)
@@ -10,6 +9,14 @@
  * Add-ons:
  *   Bono 250 docs extra → 4,99 € (pago único, sin caducidad · max 0,5 GB)
  *   Usuario extra (miembro) → 4,99 €/mes
+ *
+ * Al registrarse: 30 días de Pro gratis, sin tarjeta. Después, para seguir
+ * usando Archivum hay que contratar un plan (paymentRequired, más abajo).
+ *
+ * PLANS.free sigue existiendo solo como estado interno: es el plan en el que
+ * queda una organización cuya prueba terminó sin contratar (y el de las
+ * cuentas antiguas). No se muestra ni se vende; esas cuentas quedan
+ * bloqueadas hasta que contraten.
  *
  * Roles de usuario:
  *   admin  → acceso completo a todas las carpetas y documentos
@@ -55,7 +62,8 @@ export const PLANS = {
     features: [
       "2 usuarios incluidos (admin + gestor)",
       "75 documentos/mes · 900/año (1,8 GB)",
-      "Todo lo del plan Gratuito",
+      "Facturas, albaranes, pedidos, recibos",
+      "Búsqueda avanzada, exportación CSV y Excel",
       "Usuarios extra (miembro): 4,99 €/mes",
       "Bono 250 docs adicionales: 4,99 €",
       "Soporte por correo",
@@ -109,13 +117,16 @@ export const PLANS = {
 
 export type PlanId = keyof typeof PLANS
 
+/** Los planes que se muestran y se venden (landing, facturación). */
+export const PAID_PLANS = [PLANS.starter, PLANS.business, PLANS.pro] as const
+
 // ── Prueba gratuita ──────────────────────────────────────────────────────────
 
 /**
  * Días de prueba al contratar por primera vez, con tarjeta. El plan Pro da 30;
  * Stripe cobra solo al acabar, y si se cancela antes o el cobro falla la
- * suscripción termina y la organización vuelve a los límites del Gratuito
- * (resolveEntitlements, más abajo).
+ * suscripción termina y la organización queda bloqueada hasta que contrate
+ * (paymentRequired, al final de este fichero).
  */
 export const TRIAL_DAYS: Record<Exclude<PlanId, "free">, number> = {
   starter: 7,
@@ -170,11 +181,11 @@ export const PRICING_FAQ = [
   },
   {
     q: "¿Cómo funciona la prueba gratuita?",
-    a: `Al registrarte tienes el plan Pro completo durante ${TRIAL_DAYS.pro} días, sin tarjeta. Si contratas un plan durante la prueba, no se cobra nada hasta que termine. Si no contratas, la cuenta pasa al plan Gratuito y conservas todo lo que hayas creado.`,
+    a: `Al registrarte tienes el plan Pro completo durante ${TRIAL_DAYS.pro} días, sin tarjeta. Si contratas un plan durante la prueba, no se cobra nada hasta que termine.`,
   },
   {
-    q: "¿El plan Gratuito caduca?",
-    a: "No. El plan gratuito es para siempre. No te pediremos tarjeta para seguir usándolo.",
+    q: "¿Qué pasa al acabar los 30 días?",
+    a: "Para seguir usando Archivum tienes que contratar uno de los planes. Hasta entonces la cuenta queda en pausa: no se borra nada y, en cuanto contratas, recuperas todo lo que habías creado.",
   },
 ] as const
 
@@ -275,4 +286,41 @@ export function resolveEntitlements(
     maxDocs: plan.docsPerYear + extraDocs * ADDONS.extraDocs.docs,
     maxCompanies: PAID_BASE_COMPANIES + extraCompanies,
   }
+}
+
+// ── Prueba terminada: hay que pagar ──────────────────────────────────────────
+
+export type PaymentGateRow = {
+  subscription_plan: string | null
+  subscription_status: string | null
+  trial_ends_at?: string | null
+  stripe_subscription_id?: string | null
+}
+
+/**
+ * Si la organización tiene que contratar un plan para seguir usando la app.
+ *
+ * Decisión del 17 de diciembre de 2026: no hay plan gratuito. Quien se
+ * registra tiene 30 días de Pro y, al acabar, o contrata o la cuenta queda
+ * bloqueada (sin borrar nada) hasta que lo haga. Es así cuando:
+ *   - la organización está en el plan 'free' (el cron mark-overdue la deja
+ *     ahí al acabar la prueba; también las cuentas antiguas), o
+ *   - la prueba del registro ya ha vencido y el cron aún no ha pasado.
+ *
+ * No cubre las suscripciones canceladas o impagadas: esas siguen su propio
+ * camino (aviso, solo lectura y borrado a los 15 días, en (protected)/layout).
+ * Los administradores de la plataforma nunca quedan bloqueados.
+ */
+export function paymentRequired(
+  org: PaymentGateRow | null | undefined,
+  opts: { isPlatformAdmin?: boolean } = {},
+): boolean {
+  if (!org || opts.isPlatformAdmin) return false
+  const plan = org.subscription_plan ?? 'free'
+  if (plan === 'free') return true
+  const signupTrialOver =
+    org.subscription_status === 'trialing' &&
+    !org.stripe_subscription_id &&
+    !!org.trial_ends_at && new Date(org.trial_ends_at).getTime() < Date.now()
+  return signupTrialOver
 }

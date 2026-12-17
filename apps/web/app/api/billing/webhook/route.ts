@@ -77,6 +77,18 @@ export async function POST(req: NextRequest) {
 
       case 'checkout.session.completed': {
         const session = event.data.object as Stripe.Checkout.Session
+
+        // Bonos de documentos comprados sin suscripción (/api/billing/buy-docs).
+        if (session.mode === 'payment') {
+          const packs = Number(session.metadata?.docs_packs ?? 0) || 0
+          const payOrgId = session.metadata?.org_id
+          if (packs > 0 && payOrgId && session.payment_status === 'paid') {
+            await topUpDocs(admin, payOrgId, packs * ADDONS.extraDocs.docs)
+            await addDocsPacks(admin, payOrgId, packs)
+            await admin.from('billing_events').update({ organization_id: payOrgId }).eq('stripe_event_id', event.id)
+          }
+          break
+        }
         if (session.mode !== 'subscription') break
         const orgId = await getOrgId(admin, session.customer as string, session.metadata?.org_id)
         if (!orgId) break
@@ -182,6 +194,12 @@ export async function POST(req: NextRequest) {
         // Factura suelta de bonos de documentos (update-addons): suma los
         // documentos y no toca el estado de la suscripción (durante la prueba
         // la pondría en «active»).
+        // Factura del Checkout de bonos sin suscripción: los documentos ya se
+        // sumaron en checkout.session.completed; no hay suscripción que tocar.
+        if (inv.metadata?.bono_checkout === '1') {
+          await admin.from('billing_events').update({ organization_id: orgId }).eq('stripe_event_id', event.id)
+          break
+        }
         const docsPacks = Number(inv.metadata?.docs_packs ?? 0) || 0
         if (docsPacks > 0) {
           await topUpDocs(admin, orgId, docsPacks * ADDONS.extraDocs.docs)

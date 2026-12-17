@@ -25,6 +25,16 @@ export const PRICES = {
   extraCompanies: 'archivum_extra_companies_monthly',
 } as const
 
+/**
+ * Stripe no encuentra el cliente o la suscripción. Pasa con los ids guardados
+ * mientras la web usaba las claves de pruebas: al pasar a modo real (16 dic
+ * 2026) esos ids no existen en la cuenta real y cualquier cobro fallaba con
+ * «No such customer».
+ */
+export function isMissingStripeObject(err: unknown): boolean {
+  return (err as { code?: string } | null)?.code === 'resource_missing'
+}
+
 export type SubscriptionStatus =
   | 'trialing' | 'active' | 'past_due'
   | 'canceled' | 'unpaid' | 'incomplete' | 'paused'

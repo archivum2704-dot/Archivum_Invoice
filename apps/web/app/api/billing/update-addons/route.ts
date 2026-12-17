@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
+import type Stripe from 'stripe'
 import { createClient } from '@/lib/supabase/server'
 import { createClient as createAdminClient } from '@supabase/supabase-js'
 import { getIvaTaxRateId } from '@/lib/stripe-tax'
-import { getStripe, PRICES } from '@/lib/stripe'
+import { getStripe, isMissingStripeObject, PRICES } from '@/lib/stripe'
 import { serverError } from '@/lib/api-errors'
 
 export async function POST(req: NextRequest) {
@@ -50,7 +51,16 @@ export async function POST(req: NextRequest) {
     }
 
     const stripe = getStripe()
-    const sub = await stripe.subscriptions.retrieve(org.stripe_subscription_id)
+    let sub: Stripe.Subscription
+    try {
+      sub = await stripe.subscriptions.retrieve(org.stripe_subscription_id)
+    } catch (err) {
+      // Suscripción creada con las claves de pruebas: no existe en modo real.
+      if (isMissingStripeObject(err)) {
+        return NextResponse.json({ error: 'subscription_not_found' }, { status: 404 })
+      }
+      throw err
+    }
 
     const [usersPrice, docsPrice, companiesPrice] = await Promise.all([
       stripe.prices.list({ lookup_keys: [PRICES.extraUsers],     limit: 1 }),

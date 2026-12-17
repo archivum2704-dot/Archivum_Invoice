@@ -57,7 +57,7 @@ export function LandingNav() {
               href="/auth/signup"
               className="group flex items-center gap-2 rounded-full bg-lp-blue py-1.5 pl-4 pr-1.5 text-[13px] font-bold text-white transition-[background-color,transform] duration-500 ease-lp hover:bg-lp-deep active:scale-[0.98]"
             >
-              Empezar gratis
+              Probar 30 días gratis
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/15 transition-transform duration-500 ease-lp group-hover:translate-x-0.5 group-hover:-translate-y-px">
                 <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2} />
               </span>
