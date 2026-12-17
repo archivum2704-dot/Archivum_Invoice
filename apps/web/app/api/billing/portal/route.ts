@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import type Stripe from 'stripe'
 import { createClient } from '@/lib/supabase/server'
 import { createClient as createAdminClient } from '@supabase/supabase-js'
 import { getStripe, isMissingStripeObject } from '@/lib/stripe'
@@ -47,7 +48,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'no_subscription' }, { status: 400 })
     }
 
-    let session
+    let session: Stripe.BillingPortal.Session
     try {
       session = await getStripe().billingPortal.sessions.create({
         customer: org.stripe_customer_id,

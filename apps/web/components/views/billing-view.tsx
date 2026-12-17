@@ -308,12 +308,9 @@ export function BillingView() {
                 {/* Price */}
                 <div className="flex items-end gap-1 mb-1">
                   <span className="text-3xl font-extrabold text-foreground tracking-tight">
-                    {plan.price === 0 ? "0" : plan.priceLabel.replace(" €", "")}
+                    {plan.priceLabel.replace(" €", "")}
                   </span>
-                  {plan.price > 0
-                    ? <span className="text-sm text-muted-foreground mb-0.5">€/mes + IVA</span>
-                    : <span className="text-sm font-medium text-muted-foreground mb-0.5">€ · gratis</span>
-                  }
+                  <span className="text-sm text-muted-foreground mb-0.5">€/mes + IVA</span>
                 </div>
 
                 {/* Renewal / trial info */}

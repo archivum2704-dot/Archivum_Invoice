@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import type Stripe from 'stripe'
 import { createClient } from '@/lib/supabase/server'
 import { createClient as createAdminClient } from '@supabase/supabase-js'
 import { getIvaTaxRateId } from '@/lib/stripe-tax'
@@ -50,7 +51,7 @@ export async function POST(req: NextRequest) {
     }
 
     const stripe = getStripe()
-    let sub
+    let sub: Stripe.Subscription
     try {
       sub = await stripe.subscriptions.retrieve(org.stripe_subscription_id)
     } catch (err) {
