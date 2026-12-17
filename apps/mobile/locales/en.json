@@ -880,5 +880,14 @@
       "retry": "Try again",
       "signOut": "Sign out"
     }
+  },
+  "trialEnded": {
+    "title": "Your free trial has ended",
+    "bodyAdmin": "To keep using Archivum you need a plan. Subscribe from the Archivum web app in a browser, with this same account.",
+    "bodyMember": "To keep using Archivum, the owner or an administrator of your organization needs to subscribe to a plan.",
+    "bodyIos": "Your account doesn't have an active plan right now, so you can't keep using Archivum.",
+    "nothingDeleted": "Nothing has been deleted: as soon as the account has a plan, you'll get back everything you created.",
+    "check": "I have a plan, check again",
+    "signOut": "Sign out"
   }
 }

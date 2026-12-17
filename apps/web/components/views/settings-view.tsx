@@ -334,7 +334,7 @@ export function SettingsView() {
                     <div>
                       <p className="text-sm font-semibold text-foreground">Plan {plan.name}</p>
                       <p className="text-xs text-muted-foreground">
-                        {plan.price === 0 ? "Gratuito · para siempre" : `${plan.priceLabel}/mes`}
+                        {plan.price === 0 ? "Sin plan contratado" : `${plan.priceLabel}/mes`}
                         {periodEndLabel && ` · Próxima renovación: ${periodEndLabel}`}
                       </p>
                     </div>

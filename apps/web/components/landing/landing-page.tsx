@@ -10,7 +10,7 @@ import { Logo } from "@/components/logo"
 import { CookieSettingsLink } from "@/components/cookie-banner"
 import { LumenCredit } from "@/components/lumen-credit"
 import { ADMIN_EMAIL, SUPPORT_EMAIL } from "@/lib/contact"
-import { PLANS, ADDONS, PRICING_FAQ, TRIAL_DAYS } from "@/lib/pricing"
+import { PAID_PLANS, ADDONS, PRICING_FAQ, TRIAL_DAYS } from "@/lib/pricing"
 
 const TRIAL = TRIAL_DAYS.pro
 import { LandingNav } from "./landing-nav"
@@ -644,13 +644,13 @@ export function LandingPage() {
         <section className="bg-lp-soft py-24 sm:py-32" id="planes">
           <div className={container}>
             <SectionHead eyebrow="Planes claros" title="Un plan para cada momento de tu negocio.">
-              Al registrarte tienes el plan Pro completo durante {TRIAL} días, sin tarjeta. Después eliges
-              plan o sigues gratis con el plan Gratuito. La cuota de documentos que no
+              Al registrarte tienes el plan Pro completo durante {TRIAL} días, sin tarjeta. Al acabar la
+              prueba, eliges el plan con el que quieres seguir. La cuota de documentos que no
               consumes se acumula al mes siguiente. Sin permanencia.
             </SectionHead>
 
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:items-stretch">
-              {Object.values(PLANS).map(plan => (
+            <div className="mx-auto grid max-w-5xl gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:items-stretch">
+              {PAID_PLANS.map(plan => (
                 <div
                   key={plan.id}
                   className={`lp-reveal relative rounded-[1.75rem] p-1.5 ${
@@ -687,19 +687,17 @@ export function LandingPage() {
                           : "text-lp-navy ring-1 ring-lp-navy/12 hover:ring-lp-navy/30"
                       }`}
                     >
-                      {plan.price === 0 ? "Crear cuenta gratis" : `Elegir ${plan.name}`}
+                      {`Empezar con ${plan.name}`}
                     </Link>
                     <p className="mt-2.5 text-center text-[11px] text-lp-ink">
-                      {plan.price === 0
-                        ? "Sin tarjeta · Para siempre"
-                        : plan.id === "pro" ? `${TRIAL} días gratis al registrarte` : "Sin permanencia"}
+                      {`${TRIAL} días de prueba sin tarjeta · Sin permanencia`}
                     </p>
                   </div>
                 </div>
               ))}
             </div>
             <p className="lp-reveal mt-6 text-center text-xs text-lp-ink">
-              Precios mensuales sin IVA (21 %). Toda cuenta nueva empieza con {TRIAL} días de Pro; si contratas durante la prueba, no se cobra nada hasta que termine.
+              Precios mensuales sin IVA (21 %). Toda cuenta nueva empieza con {TRIAL} días de Pro gratis; para seguir después hay que contratar un plan. Si contratas durante la prueba, no se cobra nada hasta que termine.
             </p>
 
             <div className="lp-reveal mt-14">

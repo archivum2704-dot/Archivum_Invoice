@@ -3,7 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import { createClient as createAdminClient } from '@supabase/supabase-js'
 import { LEGAL_VERSION } from '@/lib/legal/version'
 import { getIvaTaxRateId } from '@/lib/stripe-tax'
-import { getStripe, PRICES } from '@/lib/stripe'
+import { getStripe, isMissingStripeObject, PRICES } from '@/lib/stripe'
 import { TRIAL_DAYS, isTrialAvailable, type PlanId } from '@/lib/pricing'
 import { getBillingStore } from '@/lib/store-billing-server'
 import { serverError } from '@/lib/api-errors'
@@ -79,8 +79,20 @@ export async function POST(req: NextRequest) {
     }
     const legalMeta = { legal_version: LEGAL_VERSION, legal_accepted_at: new Date().toISOString(), immediate_start_requested: 'yes' }
 
-    // Get or create Stripe customer
+    // Get or create Stripe customer. A customer id saved while the site still
+    // used the test keys does not exist in live mode: start a new one instead
+    // of failing the purchase with "No such customer".
     let customerId = org.stripe_customer_id
+    if (customerId) {
+      try {
+        const existing = await getStripe().customers.retrieve(customerId)
+        if ('deleted' in existing && existing.deleted) customerId = null
+      } catch (err) {
+        if (!isMissingStripeObject(err)) throw err
+        console.warn(`[billing/checkout] stripe customer ${customerId} not found for org ${orgId}; creating a new one`)
+        customerId = null
+      }
+    }
     if (!customerId) {
       const { data: profile } = await supabase.from('profiles').select('email').eq('id', user.id).single()
       const customer = await getStripe().customers.create({

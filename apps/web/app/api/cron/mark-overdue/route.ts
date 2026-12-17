@@ -37,10 +37,12 @@ export async function GET(request: Request) {
     console.log(`[mark-overdue] Marked ${count} documents as overdue (${today})`)
 
     // Free trials (the 30 days of Pro given at sign-up) that ended without a
-    // Stripe subscription go back to the free plan. Status 'active' with plan
-    // 'free' is how a free organization looks; 'canceled' would make
-    // (protected)/layout.tsx schedule its data for deletion. Runs here because
-    // Hobby allows only two cron jobs. trial_ends_at stays, so no second trial.
+    // Stripe subscription move to plan 'free'. There is no free plan for sale
+    // any more (17 Dec 2026): 'free' now means "has to pay", and
+    // paymentRequired() in lib/pricing.ts locks the app until they contract.
+    // Status stays 'active': 'canceled' would make (protected)/layout.tsx
+    // schedule its data for deletion. Runs here because Hobby allows only two
+    // cron jobs. trial_ends_at stays, so no second trial.
     const { data: expired, error: trialErr } = await supabase
       .from("organizations")
       .update({ subscription_plan: "free", subscription_status: "active" })
