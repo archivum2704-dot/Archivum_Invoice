@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createClient as createAdminClient } from '@supabase/supabase-js'
+import { fetchAllRows } from '@/lib/fetch-all'
+import { resolveEntitlements } from '@/lib/pricing'
 
 function getAdminClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL!
@@ -23,16 +25,37 @@ export async function GET(_req: NextRequest) {
 
   const admin = getAdminClient()
 
+  // Every list is read in full: Supabase returns at most 1.000 rows per request
+  // and says nothing when it cuts, which undercounted documents once the
+  // platform passed 1.000 of them.
+  //
+  // Members are read without embedding profiles: organization_members.user_id
+  // points at auth.users, not at profiles, so «profiles(email, …)» made the
+  // whole query fail and every organization showed 0 members and no owner
+  // (17 dic 2026). The owners' e-mails come from a second query on profiles.
   const [orgsResult, membersResult, docsResult, invoicesResult, companiesResult, productsResult, certsResult] = await Promise.all([
     admin.from('organizations').select('*').order('created_at', { ascending: false }),
-    admin.from('organization_members').select('organization_id, user_id, role, profiles(email, first_name, last_name)'),
-    admin.from('documents').select('organization_id, file_size'),
-    admin.from('invoices').select('organization_id, state, total'),
-    admin.from('companies').select('organization_id, is_active'),
-    admin.from('products').select('organization_id, is_active'),
+    fetchAllRows<{ organization_id: string; user_id: string; role: string }>(() =>
+      admin.from('organization_members').select('id, organization_id, user_id, role')),
+    fetchAllRows<{ organization_id: string; file_size: number | null }>(() =>
+      admin.from('documents').select('id, organization_id, file_size')),
+    fetchAllRows<{ organization_id: string; state: string; total: number | null }>(() =>
+      admin.from('invoices').select('id, organization_id, state, total')),
+    fetchAllRows<{ organization_id: string; is_active: boolean | null }>(() =>
+      admin.from('companies').select('id, organization_id, is_active')),
+    fetchAllRows<{ organization_id: string; is_active: boolean | null }>(() =>
+      admin.from('products').select('id, organization_id, is_active')),
     // VeriFactu certificate metadata only — never the sealed secret
     admin.from('org_certificates').select('organization_id, nif, valid_until, uploaded_at'),
   ])
+
+  const ownerIds = [...new Set((membersResult.data ?? []).filter(m => m.role === 'owner').map(m => m.user_id))]
+  const emailById = new Map<string, string>()
+  for (let i = 0; i < ownerIds.length; i += 200) {
+    const { data, error } = await admin.from('profiles').select('id, email').in('id', ownerIds.slice(i, i + 200))
+    if (error) console.error('[admin/orgs] owner profiles query error:', error.message)
+    for (const p of data ?? []) emailById.set(p.id, p.email)
+  }
 
   // Log errors for debugging but don't fail silently
   if (orgsResult.error)      console.error('[admin/orgs] orgs query error:', orgsResult.error.message)
@@ -124,7 +147,10 @@ export async function GET(_req: NextRequest) {
       cert_nif:               certByOrg.get(org.id)?.nif         ?? null,
       cert_valid_until:       certByOrg.get(org.id)?.valid_until ?? null,
       cert_uploaded_at:       certByOrg.get(org.id)?.uploaded_at ?? null,
-      owner_email:            (owner?.profiles as any)?.email ?? null,
+      owner_email:            owner ? emailById.get(owner.user_id) ?? null : null,
+      // Capacidad de documentos (plan + bonos), la misma que aplica la base de
+      // datos: el panel muestra «guardados / capacidad».
+      doc_capacity:           resolveEntitlements(org).maxDocs,
     }
   })
 
