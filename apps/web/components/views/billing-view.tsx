@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils"
 import { useOrganization } from "@/lib/context/organization-context"
 import { useBilling } from "@/lib/hooks/use-billing"
 import type { BillingStatus } from "@/lib/hooks/use-billing"
-import { PLANS, PAID_PLANS, ADDONS, TRIAL_DAYS } from "@/lib/pricing"
+import { PLANS, PAID_PLANS, ADDONS } from "@/lib/pricing"
 import { storeLabel } from "@/lib/store-billing"
 import { LEGAL_VERSION } from "@/lib/legal/version"
 import Link from "next/link"
@@ -33,6 +33,8 @@ function purchaseErrorMessage(data: { error?: string; detail?: string } | null):
   switch (data?.error) {
     case "legal_not_accepted":
       return "Marca la casilla de los términos y condiciones para continuar."
+    case "plan_required":
+      return "Contrata primero un plan: sin plan activo, los bonos no se pueden usar."
     case "not_authorized":
       return "Solo el propietario o un administrador de la organización puede contratar o cambiar el plan."
     case "store_subscription":
@@ -125,6 +127,9 @@ export function BillingView() {
   const [redirecting, setRedirecting]   = useState<"checkout" | "portal" | null>(null)
   const [addonMsg, setAddonMsg]         = useState<string | null>(null)
   const [purchaseError, setPurchaseError] = useState<string | null>(null)
+  // Bonos de documentos a comprar sin suscripción (pago único).
+  const [docsOnly, setDocsOnly] = useState(1)
+  const [bonoPaid, setBonoPaid] = useState(false)
   // Plan selected but not yet purchased — lets the user configure extras before checkout
   const [pendingPlanId, setPendingPlanId] = useState<string | null>(null)
   // Aviso legal, anexo II/III: conditions accepted, unticked by default, before paying.
@@ -153,16 +158,14 @@ export function BillingView() {
   // Plan the user has selected to purchase (not yet active)
   const pendingPlan = pendingPlanId ? PLANS[pendingPlanId as keyof typeof PLANS] : null
 
-  // Días de prueba que tendría el plan elegido (0 si ya gastó su prueba).
-  const trialDays = pendingPlanId && pendingPlanId !== "free" && billing?.trialAvailable
-    ? TRIAL_DAYS[pendingPlanId as keyof typeof TRIAL_DAYS] ?? 0
-    : 0
+  // La única prueba es la del registro: contratar después no da días gratis
+  // (17 dic 2026). Solo se conservan los días que queden de esa prueba.
   // Contracting during the sign-up trial: no charge until it ends (the checkout
   // route passes trial_end), unless fewer than 48 h are left.
   const keepTrialUntil = signupTrialEnd && signupTrialEnd.getTime() > Date.now() + 48 * 3600 * 1000
     ? signupTrialEnd
     : null
-  const firstChargeDate = (keepTrialUntil ?? new Date(Date.now() + trialDays * 86_400_000))
+  const firstChargeDate = (keepTrialUntil ?? new Date())
     .toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" })
 
   // Llegada desde Ajustes → «Comprar» de un complemento (?extra=docs|users) o
@@ -176,10 +179,17 @@ export function BillingView() {
     if (preselected.current || !billing || storeName) return
     preselected.current = true
     const params = new URLSearchParams(window.location.search)
+    if (params.get("bono") === "ok") setBonoPaid(true)
     const extra = params.get("extra")
     const planParam = params.get("plan")
     const wantsPlan = planParam && planParam !== "free" && planParam in PLANS ? planParam : null
     if (!extra && !wantsPlan) return
+    if (extra === "docs" && !wantsPlan && !isActive && currentPlanId !== "free") {
+      // Sin suscripción, un bono se compra solo, sin contratar un plan.
+      setDocsOnly(1)
+      setTimeout(() => extrasRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 300)
+      return
+    }
     if (wantsPlan && wantsPlan !== currentPlanId) {
       if (isActive) return // cambio de plan con suscripción: botón «Cambiar» de su tarjeta
       setPendingPlanId(wantsPlan)
@@ -254,6 +264,19 @@ export function BillingView() {
     else setAddonMsg(`Error: ${purchaseErrorMessage(data)}`)
   }
 
+  // Bonos sin suscripción: pago único en Stripe Checkout (/api/billing/buy-docs).
+  async function handleBuyDocs() {
+    setRedirecting("checkout"); setPurchaseError(null)
+    const res = await fetch("/api/billing/buy-docs", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ orgId: currentOrg?.id, packs: docsOnly }),
+    })
+    const data = await res.json().catch(() => null)
+    setRedirecting(null)
+    if (data?.url) window.location.href = data.url
+    else setPurchaseError(purchaseErrorMessage(data))
+  }
+
   if (loading) return (
     <div className="flex items-center justify-center py-32">
       <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
@@ -277,6 +300,12 @@ export function BillingView() {
           {isOrgAdmin
             ? "Para seguir usando Archivum, elige uno de los planes. No se ha borrado nada: en cuanto contrates recuperas todo lo que habías creado."
             : "Para seguir usando Archivum, el propietario o un administrador de tu organización tiene que contratar un plan."}
+        </div>
+      )}
+
+      {bonoPaid && (
+        <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-foreground">
+          <strong>Pago recibido.</strong> Los documentos del bono se suman a tu cupo en cuanto Stripe confirma el pago, normalmente en unos segundos.
         </div>
       )}
 
@@ -523,6 +552,47 @@ export function BillingView() {
           </div>
         </div>
 
+        {/* Bonos sin suscripción: pago único, sin contratar un plan */}
+        {isOrgAdmin && !showExtras && !storeName && !isActive && currentPlanId !== "free" && !billing?.paymentRequired && (
+          <div ref={extrasRef} className="bg-card border border-border rounded-2xl p-6 flex flex-col scroll-mt-6">
+            <div className="mb-5">
+              <p className="text-sm font-semibold text-foreground">Comprar bonos de documentos</p>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                Pago único, sin suscripción. Los documentos no caducan.
+              </p>
+            </div>
+            <div className="flex-1">
+              <AddonStepper
+                label={ADDONS.extraDocs.label}
+                sublabel={ADDONS.extraDocs.sublabel}
+                value={docsOnly}
+                onChange={v => setDocsOnly(Math.max(1, v))}
+                price={ADDONS.extraDocs.priceLabel}
+              />
+            </div>
+            <div className="mt-4 pt-4 border-t border-border space-y-1.5 text-sm">
+              <div className="flex justify-between text-muted-foreground">
+                <span>{docsOnly} bono{docsOnly !== 1 ? "s" : ""} × 250 docs</span>
+                <span>{eur(docsOnly * ADDONS.extraDocs.price)} €</span>
+              </div>
+              <div className="flex justify-between font-semibold text-foreground">
+                <span>Total a pagar hoy</span>
+                <span>{eur(docsOnly * ADDONS.extraDocs.price * (1 + IVA))} € (IVA incl.)</span>
+              </div>
+            </div>
+            <button
+              onClick={handleBuyDocs}
+              disabled={!!redirecting}
+              className="mt-4 w-full py-2.5 bg-primary text-primary-foreground text-sm font-semibold rounded-xl hover:bg-primary/90 disabled:opacity-60 transition-colors"
+            >
+              {redirecting === "checkout" ? "Redirigiendo..." : `Pagar ${eur(docsOnly * ADDONS.extraDocs.price * (1 + IVA))} €`}
+            </button>
+            <p className="mt-2 text-xs text-muted-foreground">
+              Los usuarios adicionales son mensuales y van con un plan contratado: elige tu plan arriba para añadirlos.
+            </p>
+          </div>
+        )}
+
         {/* Extras */}
         {isOrgAdmin && showExtras && (
           <div ref={extrasRef} className="bg-card border border-border rounded-2xl p-6 flex flex-col scroll-mt-6">
@@ -652,13 +722,7 @@ export function BillingView() {
                   El primer cobro, de {eur(totalCost * (1 + IVA))} € (IVA incluido), será el {firstChargeDate} y después
                   cada mes. Si cancelas antes desde «Gestionar facturación» no se cobra nada; para seguir usando Archivum después tendrás que contratar un plan.
                 </p>
-              ) : trialDays > 0 && (
-                <p className="mt-4 rounded-xl border border-primary/20 bg-primary/5 p-3 text-xs leading-relaxed text-foreground">
-                  <strong>Prueba gratuita de {trialDays} días.</strong> Se te pide la tarjeta, pero el plan no se cobra hoy.
-                  El primer cobro, de {eur(totalCost * (1 + IVA))} € (IVA incluido), será el {firstChargeDate} y después
-                  cada mes. Si cancelas antes desde «Gestionar facturación» no se cobra nada; para seguir usando Archivum después tendrás que contratar un plan.
-                </p>
-              )}
+              ) : null}
               <label className="mt-4 flex items-start gap-2.5 text-xs text-muted-foreground leading-relaxed cursor-pointer select-none">
                 <input type="checkbox" checked={acceptsLegal} onChange={e => setAcceptsLegal(e.target.checked)}
                   className="mt-0.5 h-4 w-4 shrink-0 rounded border-input accent-primary" />
@@ -675,7 +739,7 @@ export function BillingView() {
                   disabled={!!redirecting || !acceptsLegal}
                   className="flex-1 py-2.5 bg-primary text-primary-foreground text-sm font-semibold rounded-xl hover:bg-primary/90 disabled:opacity-60 transition-colors"
                 >
-                  {redirecting === "checkout" ? "Redirigiendo..." : keepTrialUntil ? `Contratar · ${pendingPlan.name} (sin cobro hasta el ${firstChargeDate})` : trialDays > 0 ? `Empezar ${trialDays} días gratis · ${pendingPlan.name}` : `Contratar y pagar · ${pendingPlan.name}`}
+                  {redirecting === "checkout" ? "Redirigiendo..." : keepTrialUntil ? `Contratar · ${pendingPlan.name} (sin cobro hasta el ${firstChargeDate})` : `Contratar y pagar · ${pendingPlan.name}`}
                 </button>
                 <button
                   onClick={() => { setPendingPlanId(null); setExtraUsers(0); setExtraDocs(0) }}
