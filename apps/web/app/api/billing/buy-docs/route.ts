@@ -6,8 +6,8 @@ import { getStripe, PRICES } from '@/lib/stripe'
 import { getOrCreateCustomer } from '@/lib/stripe-customer'
 import { paymentRequired } from '@/lib/pricing'
 import { serverError } from '@/lib/api-errors'
+import { appOrigin } from '@/lib/app-origin'
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://archivum2704-dot.vercel.app'
 
 /**
  * POST /api/billing/buy-docs — compra de bonos de documentos sin suscripción.
@@ -87,8 +87,8 @@ export async function POST(req: NextRequest) {
           metadata: { org_id: orgId, bono_checkout: '1' },
         },
       },
-      success_url: `${APP_URL}/configuracion/billing?bono=ok`,
-      cancel_url:  `${APP_URL}/configuracion/billing`,
+      success_url: `${appOrigin(req)}/configuracion/billing/completado?tipo=bono`,
+      cancel_url:  `${appOrigin(req)}/configuracion/billing`,
       billing_address_collection: 'auto',
       locale: 'es',
     })

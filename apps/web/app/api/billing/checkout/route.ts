@@ -8,8 +8,8 @@ import { getOrCreateCustomer } from '@/lib/stripe-customer'
 import { type PlanId } from '@/lib/pricing'
 import { getBillingStore } from '@/lib/store-billing-server'
 import { serverError } from '@/lib/api-errors'
+import { appOrigin } from '@/lib/app-origin'
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://archivum2704-dot.vercel.app'
 
 // Map PlanId → Stripe lookup key
 const PLAN_PRICE_KEY: Record<Exclude<PlanId, 'free'>, string> = {
@@ -147,8 +147,8 @@ export async function POST(req: NextRequest) {
       },
       // extra_docs: bonus packs paid in this checkout, so the webhook can add them to the quota.
       metadata: { org_id: orgId, plan_id: planId, extra_docs: String(finalExtraDocs), ...legalMeta },
-      success_url: `${APP_URL}/configuracion/billing?success=1`,
-      cancel_url:  `${APP_URL}/configuracion/billing`,
+      success_url: `${appOrigin(req)}/configuracion/billing/completado?tipo=plan`,
+      cancel_url:  `${appOrigin(req)}/configuracion/billing`,
       allow_promotion_codes: true,
       billing_address_collection: 'auto',
       locale: 'es',

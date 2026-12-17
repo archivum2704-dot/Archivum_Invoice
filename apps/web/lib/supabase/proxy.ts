@@ -78,6 +78,10 @@ export async function updateSession(request: NextRequest) {
   if (!user && !isPublicRoute && !isApiRoute) {
     const url = request.nextUrl.clone()
     url.pathname = '/auth/login'
+    // Bring them back to where they were going once they sign in — above all
+    // the «pago completado» page Stripe returns to (17 dic 2026).
+    url.search = ''
+    url.searchParams.set('next', path0 + request.nextUrl.search)
     return NextResponse.redirect(url)
   }
 
