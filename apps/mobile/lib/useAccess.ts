@@ -11,7 +11,7 @@ import type { AccessContext } from "@/lib/permissions";
  * uploading is possible at all.
  */
 export function useAccessContext(): { ctx: AccessContext; loading: boolean } {
-  const { orgId, role, isAdmin, isPlatformAdmin } = useAuth();
+  const { orgId, role, isAdmin, isPlatformAdmin, hasOrders, hasInventory } = useAuth();
   const isViewer = !isPlatformAdmin && role === "viewer";
   const needsLookup = !!orgId && !isAdmin && !isViewer;
 
@@ -46,6 +46,8 @@ export function useAccessContext(): { ctx: AccessContext; loading: boolean } {
       isOrgAdmin: isAdmin,
       isViewer,
       canUploadSomewhere: isAdmin || canUpload,
+      planHasOrders: isPlatformAdmin || hasOrders,
+      planHasInventory: isPlatformAdmin || hasInventory,
     },
     loading,
   };

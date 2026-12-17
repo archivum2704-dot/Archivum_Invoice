@@ -43,8 +43,14 @@ async function addDocsPacks(admin: ReturnType<typeof getAdmin>, orgId: string, p
   if (error) console.error('[webhook] extra_docs_quantity', orgId, error)
 }
 
+/**
+ * Documentos del plan. Desde el 17 de diciembre de 2026 el límite es la
+ * capacidad acumulada (enforce_doc_quota cuenta los documentos guardados,
+ * migración 20261217_planes_basico.sql); la bolsa doc_quota_pool ya no
+ * bloquea nada, pero se sigue recargando por si esa migración aún no está.
+ */
 function monthlyDocs(plan: string | null | undefined) {
-  return plan && plan in PLANS ? PLANS[plan as PlanId].docsPerMonth : 0
+  return plan && plan in PLANS ? PLANS[plan as PlanId].docs : 0
 }
 
 export async function POST(req: NextRequest) {
@@ -99,6 +105,7 @@ export async function POST(req: NextRequest) {
 
         // Detect which base plan was purchased
         const checkoutPlanMap: Record<string, string> = {
+          [PRICES.basico]:   'basico',
           [PRICES.starter]:  'starter',
           [PRICES.business]: 'business',
           [PRICES.pro]:      'pro',
@@ -146,6 +153,7 @@ export async function POST(req: NextRequest) {
 
         // Detect active plan from subscription items
         const planMap: Record<string, string> = {
+          [PRICES.basico]:   'basico',
           [PRICES.starter]:  'starter',
           [PRICES.business]: 'business',
           [PRICES.pro]:      'pro',

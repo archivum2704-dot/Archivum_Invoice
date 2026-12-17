@@ -80,7 +80,7 @@ function QuickAccessRow({ icon, label, onPress, C }: { icon: ReactNode; label: s
 
 /* ── Main screen ─────────────────────────────────────────────────────────── */
 export default function DashboardScreen() {
-  const { profile, orgId, isPaid, isPlatformAdmin } = useAuth();
+  const { profile, orgId, isPaid, isPlatformAdmin, hasOrders, hasInventory } = useAuth();
   const { linked, refreshLinked } = useLinkedStatuses(orgId);
   const paidFeatures = isPaid || isPlatformAdmin;
   const C = useColors();
@@ -266,10 +266,10 @@ export default function DashboardScreen() {
         {/* Quick access — paid features */}
         {paidFeatures && (
           <View style={{ paddingHorizontal: spacing.lg, marginTop: spacing.md + 2, gap: spacing.sm + 2 }}>
-            <QuickAccessRow icon={<Package size={18} color={C.blue} strokeWidth={1.75} />} label={t("inventory.title")} onPress={() => router.push("/(app)/inventario")} C={C} />
+            {hasInventory && <QuickAccessRow icon={<Package size={18} color={C.blue} strokeWidth={1.75} />} label={t("inventory.title")} onPress={() => router.push("/(app)/inventario")} C={C} />}
             <QuickAccessRow icon={<Receipt size={18} color={C.blue} strokeWidth={1.75} />} label={t("invoicing.title")} onPress={() => router.push("/(app)/facturacion")} C={C} />
-            <QuickAccessRow icon={<ClipboardList size={18} color={C.blue} strokeWidth={1.75} />} label={t("quoting.title")} onPress={() => router.push("/(app)/presupuestos")} C={C} />
-            <QuickAccessRow icon={<Truck size={18} color={C.blue} strokeWidth={1.75} />} label={t("delivery.title")} onPress={() => router.push("/(app)/albaranes")} C={C} />
+            {hasOrders && <QuickAccessRow icon={<ClipboardList size={18} color={C.blue} strokeWidth={1.75} />} label={t("quoting.title")} onPress={() => router.push("/(app)/presupuestos")} C={C} />}
+            {hasOrders && <QuickAccessRow icon={<Truck size={18} color={C.blue} strokeWidth={1.75} />} label={t("delivery.title")} onPress={() => router.push("/(app)/albaranes")} C={C} />}
           </View>
         )}
 

@@ -34,7 +34,7 @@ export function AccessDenied({ reason = "role" }: { reason?: DenyReason }) {
           {t("access.deniedTitle")}
         </Text>
         <Text style={{ fontSize: 14, color: C.muted, textAlign: "center", lineHeight: 21, marginTop: 8 }}>
-          {reason === "noCompanies" ? t("access.deniedNoCompanies") : t("access.deniedRole")}
+          {reason === "noCompanies" ? t("access.deniedNoCompanies") : reason === "plan" ? t("access.deniedPlan") : t("access.deniedRole")}
         </Text>
 
         <TouchableOpacity

@@ -1,49 +1,16 @@
 /**
  * Archivum — Pricing constants (mobile mirror of apps/web/lib/pricing.ts)
- * Keep in sync with the web version.
+ * Keep in sync with the web version (planes del 17 dic 2026: documentos como
+ * capacidad acumulada; «records» = fichas activas de clientes y proveedores;
+ * Básico sin pedidos, albaranes ni inventario).
  */
 
 export const PLANS = {
-  free: {
-    id: "free",
-    name: "Gratuito",
-    price: 0,
-    priceLabel: "0 €",
-    docsPerMonth: 20,
-    docsPerYear: 250,
-    storageGB: 0.5,
-    users: 1,
-  },
-  starter: {
-    id: "starter",
-    name: "Starter",
-    price: 14.99,
-    priceLabel: "14,99 €/mes + IVA",
-    docsPerMonth: 75,
-    docsPerYear: 900,
-    storageGB: 1.8,
-    users: 2,
-  },
-  business: {
-    id: "business",
-    name: "Business",
-    price: 19.99,
-    priceLabel: "19,99 €/mes + IVA",
-    docsPerMonth: 200,
-    docsPerYear: 2400,
-    storageGB: 4.8,
-    users: 2,
-  },
-  pro: {
-    id: "pro",
-    name: "Pro",
-    price: 24.99,
-    priceLabel: "24,99 €/mes + IVA",
-    docsPerMonth: 450,
-    docsPerYear: 5400,
-    storageGB: 10.8,
-    users: 2,
-  },
+  free:     { id: "free",     name: "Sin plan", price: 0,     priceLabel: "0 €",               docs: 250,  records: 1,    users: 1, orders: false, inventory: false },
+  basico:   { id: "basico",   name: "Básico",   price: 7.99,  priceLabel: "7,99 €/mes + IVA",  docs: 250,  records: 60,   users: 1, orders: false, inventory: false },
+  starter:  { id: "starter",  name: "Starter",  price: 14.99, priceLabel: "14,99 €/mes + IVA", docs: 900,  records: 240,  users: 2, orders: true,  inventory: true },
+  business: { id: "business", name: "Business", price: 19.99, priceLabel: "19,99 €/mes + IVA", docs: 2400, records: 600,  users: 2, orders: true,  inventory: true },
+  pro:      { id: "pro",      name: "Pro",      price: 24.99, priceLabel: "24,99 €/mes + IVA", docs: 5400, records: 1200, users: 2, orders: true,  inventory: true },
 } as const;
 
 export type PlanId = keyof typeof PLANS;
@@ -86,6 +53,10 @@ export type BillingRow = {
 
 export type Entitlements = {
   planId: PlanId
+  /** Pedidos y albaranes (no en Básico). */
+  hasOrders: boolean
+  /** Inventario (no en Básico). */
+  hasInventory: boolean
   /** The plan is in force (paid and current, or granted by an admin). */
   isActive: boolean
   maxUsers: number
@@ -99,12 +70,9 @@ export const UNLIMITED = 999_999
 /** Statuses that mean the plan is in force right now. */
 const ACTIVE_STATUSES = ['active', 'trialing']
 
-/** Clients (companies) allowed on a paid plan before add-ons. */
-const PAID_BASE_COMPANIES = 20
-
 /**
  * Cifras que los textos traducidos interpolan ({{starterPrice}}, {{userPrice}},
- * {{paidUsers}}, {{paidClients}}). Salen de aquí y no se escriben en los
+ * {{paidUsers}}, {{minClients}}, {{maxClients}}, {{basicoPrice}}). Salen de aquí y no se escriben en los
  * ficheros de idioma: los avisos de límite llegaron a anunciar «2 €/usuario»
  * meses después de que el precio fuera otro.
  */
@@ -114,7 +82,9 @@ export function pricingParams(lang: string) {
     starterPrice: money(PLANS.starter.price),
     userPrice: money(ADDONS.extraUser.price),
     paidUsers: PLANS.starter.users,
-    paidClients: PAID_BASE_COMPANIES,
+    minClients: PLANS.basico.records.toLocaleString(lang),
+    maxClients: PLANS.pro.records.toLocaleString(lang),
+    basicoPrice: money(PLANS.basico.price),
   }
 }
 
@@ -150,7 +120,7 @@ export function resolveEntitlements(
     planId !== 'free' && ACTIVE_STATUSES.includes(org?.subscription_status ?? '') && !trialOver
 
   if (opts.isPlatformAdmin) {
-    return { planId, isActive: true, maxUsers: UNLIMITED, maxDocs: UNLIMITED, maxCompanies: UNLIMITED }
+    return { planId, isActive: true, hasOrders: true, hasInventory: true, maxUsers: UNLIMITED, maxDocs: UNLIMITED, maxCompanies: UNLIMITED }
   }
 
   const plan = PLANS[planId] ?? PLANS.free
@@ -164,18 +134,22 @@ export function resolveEntitlements(
     return {
       planId,
       isActive: false,
+      hasOrders: plan.orders,
+      hasInventory: plan.inventory,
       maxUsers: PLANS.free.users,
-      maxDocs: PLANS.free.docsPerYear,
-      maxCompanies: 1,
+      maxDocs: PLANS.free.docs,
+      maxCompanies: PLANS.free.records,
     }
   }
 
   return {
     planId,
     isActive: true,
+    hasOrders: plan.orders,
+    hasInventory: plan.inventory,
     maxUsers: plan.users + extraUsers,
-    maxDocs: plan.docsPerYear + extraDocs * ADDONS.extraDocs.docs,
-    maxCompanies: PAID_BASE_COMPANIES + extraCompanies,
+    maxDocs: plan.docs + extraDocs * ADDONS.extraDocs.docs,
+    maxCompanies: plan.records + extraCompanies,
   }
 }
 

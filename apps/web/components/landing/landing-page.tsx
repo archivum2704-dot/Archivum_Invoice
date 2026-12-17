@@ -313,7 +313,7 @@ const EXTRAS: { icon: LucideIcon; label: string }[] = [
 const STEPS = [
   {
     title: "Crea tu cuenta",
-    desc: `En un par de minutos y sin tarjeta, con ${TRIAL} días de Pro incluidos. Añade los datos de tu negocio, tus clientes y tus productos, o impórtalos desde Excel.`,
+    desc: `En un par de minutos y sin tarjeta, con ${TRIAL} días de prueba con acceso completo. Añade los datos de tu negocio, tus clientes y tus productos, o impórtalos desde Excel.`,
   },
   {
     title: "Factura y archiva",
@@ -387,7 +387,7 @@ export function LandingPage() {
                 <Cta href="#como-funciona" variant="ghost">Ver cómo funciona</Cta>
               </div>
               <ul className="lp-enter mt-7 flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-lp-ink" style={delay(320)}>
-                {[`${TRIAL} días de Pro gratis`, "Sin tarjeta", "Preparado para VeriFactu"].map(t => (
+                {[`${TRIAL} días gratis con acceso completo`, "Sin tarjeta", "Preparado para VeriFactu"].map(t => (
                   <li key={t} className="flex items-center gap-1.5">
                     <Check className="h-3.5 w-3.5 text-emerald-600" strokeWidth={2.25} />
                     {t}
@@ -608,7 +608,8 @@ export function LandingPage() {
                   Desde un pedido se genera el albarán, y desde el albarán, la factura. Toda la cadena
                   queda conectada y visible, sin duplicar datos.
                 </p>
-                <Cta href="/auth/signup" className="mt-8">Probarlo gratis</Cta>
+                <Cta href="/auth/signup" className="mt-8">Prueba Archivum {TRIAL} días gratis</Cta>
+                <p className="mt-3 text-[13px] text-lp-ink">Disponible en los planes Starter, Business y Pro.</p>
               </div>
 
               <Bezel className="lp-reveal lg:ml-auto lg:w-full lg:max-w-[30rem]" innerClassName="p-6 sm:p-8">
@@ -644,12 +645,11 @@ export function LandingPage() {
         <section className="bg-lp-soft py-24 sm:py-32" id="planes">
           <div className={container}>
             <SectionHead eyebrow="Planes claros" title="Un plan para cada momento de tu negocio.">
-              Al registrarte tienes el plan Pro completo durante {TRIAL} días, sin tarjeta. Al acabar la
-              prueba, eliges el plan con el que quieres seguir. La cuota de documentos que no
-              consumes se acumula al mes siguiente. Sin permanencia.
+              Empieza con lo que necesitas y amplía tu capacidad cuando tu negocio lo necesite. Todos
+              los planes incluyen {TRIAL} días de prueba con acceso completo.
             </SectionHead>
 
-            <div className="mx-auto grid max-w-5xl gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:items-stretch">
+            <div className="mx-auto grid max-w-6xl gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:items-stretch">
               {PAID_PLANS.map(plan => (
                 <div
                   key={plan.id}
@@ -687,17 +687,19 @@ export function LandingPage() {
                           : "text-lp-navy ring-1 ring-lp-navy/12 hover:ring-lp-navy/30"
                       }`}
                     >
-                      {`Empezar con ${plan.name}`}
+                      {`Elegir ${plan.name}`}
                     </Link>
                     <p className="mt-2.5 text-center text-[11px] text-lp-ink">
-                      {`${TRIAL} días de prueba sin tarjeta · Sin permanencia`}
+                      {`${TRIAL} días de prueba · Sin permanencia`}
                     </p>
                   </div>
                 </div>
               ))}
             </div>
             <p className="lp-reveal mt-6 text-center text-xs text-lp-ink">
-              Precios mensuales sin IVA (21 %). Toda cuenta nueva empieza con {TRIAL} días de Pro gratis; para seguir después hay que contratar un plan. Si contratas durante la prueba, no se cobra nada hasta que termine.
+              Precios mensuales sin IVA (21 %). {TRIAL} días de prueba con acceso completo; después, elige un plan de pago
+              para seguir utilizando la plataforma. Los límites de documentos son de capacidad acumulada, no cuotas
+              mensuales ni anuales.
             </p>
 
             <div className="lp-reveal mt-14">
@@ -707,12 +709,17 @@ export function LandingPage() {
                   <Bezel key={a.label} innerClassName="flex items-center justify-between gap-4 p-6">
                     <div className="min-w-0">
                       <p className="text-[15px] font-bold">{a.label}</p>
-                      <p className="mt-1 text-[13px] text-lp-ink">{a.sublabel}</p>
+                      <p className="mt-1 text-[13px] font-semibold text-lp-ink">{a.sublabel}</p>
+                      <p className="mt-1.5 text-[13px] leading-snug text-lp-ink">{a.description}</p>
                     </div>
                     <p className="whitespace-nowrap text-lg font-extrabold tracking-[-0.03em] text-lp-blue">{a.priceLabel}</p>
                   </Bezel>
                 ))}
               </div>
+              <p className="mx-auto mt-6 max-w-3xl text-center text-[13px] leading-relaxed text-lp-ink">
+                ¿Estás cerca del límite? Puedes pasar a un plan superior o añadir un bono de 250 documentos. Tus
+                archivos seguirán disponibles para consulta y descarga aunque hayas agotado la capacidad de subida.
+              </p>
             </div>
           </div>
         </section>

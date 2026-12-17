@@ -69,6 +69,7 @@ type WantedPrice = {
 const cents = (euros: number) => Math.round(euros * 100)
 
 const WANTED: WantedPrice[] = [
+  { lookupKey: PRICES.basico,   product: `Archivum ${PLANS.basico.name}`,   description: PLANS.basico.description,   euros: PLANS.basico.price,   recurring: true },
   { lookupKey: PRICES.starter,  product: `Archivum ${PLANS.starter.name}`,  description: PLANS.starter.description,  euros: PLANS.starter.price,  recurring: true },
   { lookupKey: PRICES.business, product: `Archivum ${PLANS.business.name}`, description: PLANS.business.description, euros: PLANS.business.price, recurring: true },
   { lookupKey: PRICES.pro,      product: `Archivum ${PLANS.pro.name}`,      description: PLANS.pro.description,      euros: PLANS.pro.price,      recurring: true },
@@ -188,14 +189,14 @@ async function checkPortal(prices: Map<string, string>) {
     else warn(`STRIPE_PORTAL_CONFIGURATION_ID (${conf.id}) está desactivada`)
     return
   }
-  const planPrices = [PRICES.starter, PRICES.business, PRICES.pro].map(k => prices.get(k)).filter(Boolean) as string[]
+  const planPrices = [PRICES.basico, PRICES.starter, PRICES.business, PRICES.pro].map(k => prices.get(k)).filter(Boolean) as string[]
   todo('configuración del portal (cambiar de plan, cancelar, tarjeta, facturas)')
   if (!APPLY) return
-  if (planPrices.length < 3) {
+  if (planPrices.length < 4) {
     warn('no se crea el portal: faltan precios de los planes')
     return
   }
-  // Los tres planes van en un mismo producto del portal cada uno.
+  // Los cuatro planes van en un mismo producto del portal cada uno.
   const products = await Promise.all(planPrices.map(p => stripe.prices.retrieve(p)))
   const conf = await stripe.billingPortal.configurations.create({
     business_profile: {

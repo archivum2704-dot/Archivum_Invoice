@@ -13,12 +13,13 @@ export function getStripe(): Stripe {
 }
 
 // Price lookup keys — must match exactly what you set in Stripe Dashboard
-// Plans:  archivum_starter_monthly | archivum_business_monthly | archivum_pro_monthly
+// Plans:  archivum_basico_monthly | archivum_starter_monthly | archivum_business_monthly | archivum_pro_monthly
 // Addons: archivum_extra_users_monthly | archivum_extra_docs_onetime
 export const PRICES = {
-  starter:       'archivum_starter_monthly',         // 14,99 €/mes · 2 users · 75 docs/mes
-  business:      'archivum_business_monthly',        // 19,99 €/mes · 2 users · 200 docs/mes
-  pro:           'archivum_pro_monthly',             // 24,99 €/mes · 2 users · 450 docs/mes
+  basico:        'archivum_basico_monthly',          //  7,99 €/mes · 1 user  · 250 docs
+  starter:       'archivum_starter_monthly',         // 14,99 €/mes · 2 users · 900 docs
+  business:      'archivum_business_monthly',        // 19,99 €/mes · 2 users · 2.400 docs
+  pro:           'archivum_pro_monthly',             // 24,99 €/mes · 2 users · 5.400 docs
   extraUsers:    'archivum_extra_users_monthly',     // 4,99 €/user/mes (miembro)
   extraDocs:     'archivum_extra_docs_onetime',      // 4,99 € · bono 250 docs (pago único)
   // Kept for backward compatibility with existing subscriptions (no longer sold)
@@ -50,7 +51,7 @@ export function isSubscriptionActive(status: SubscriptionStatus) {
 export function computeLimits(extraUsers: number, extraDocs: number, extraCompanies = 0) {
   // We read base limits from PLANS so pricing.ts remains the single source of truth.
   // At runtime we don't know which plan is active here, so callers should use
-  // PLANS[planId].docsPerMonth / PLANS[planId].users directly.
+  // PLANS[planId].docs / PLANS[planId].users directly.
   // This helper only computes the DELTA from addons.
   return {
     extraUsersDelta: extraUsers,
@@ -64,7 +65,6 @@ export function planLimits(planId: PlanId, extraUsers: number, extraDocs: number
   const plan = PLANS[planId] ?? PLANS.free
   return {
     maxUsers: plan.users + extraUsers,
-    maxDocsPool: plan.docsPerYear + extraDocs * 250,  // annual pool
-    docsPerMonth: plan.docsPerMonth,
+    maxDocs: plan.docs + extraDocs * 250,  // capacidad acumulada
   }
 }

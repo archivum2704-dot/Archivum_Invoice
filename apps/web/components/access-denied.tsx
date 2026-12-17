@@ -23,8 +23,17 @@ export function AccessDenied({ reason = "role" }: { reason?: DenyReason }) {
 
       <h1 className="text-lg font-semibold text-foreground">{t("deniedTitle")}</h1>
       <p className="text-sm text-muted-foreground mt-2 max-w-sm leading-relaxed">
-        {reason === "noCompanies" ? t("deniedNoCompanies") : t("deniedRole")}
+        {reason === "noCompanies" ? t("deniedNoCompanies") : reason === "plan" ? t("deniedPlan") : t("deniedRole")}
       </p>
+
+      {reason === "plan" && (
+        <Link
+          href="/configuracion/billing?plan=starter"
+          className="mt-5 inline-flex items-center gap-2 px-4 py-2 text-sm font-medium border border-border rounded-xl hover:bg-muted transition-colors"
+        >
+          {t("seePlans")}
+        </Link>
+      )}
 
       <Link
         href="/dashboard"
