@@ -182,3 +182,19 @@ export function paymentRequired(
     !!org.trial_ends_at && new Date(org.trial_ends_at).getTime() < Date.now()
   )
 }
+
+// ── Documentos extra de bonos (17 dic 2026) ─────────────────────────────────
+
+/**
+ * Reparte el uso de documentos entre el plan y los bonos comprados. Primero
+ * se gastan los documentos del plan; los de los bonos solo cuando estos se
+ * agotan. maxDocs es la capacidad total (resolveEntitlements) y used los
+ * documentos guardados.
+ */
+export function bonusDocsUsage(extraPacks: number | null | undefined, maxDocs: number, used: number) {
+  const packs = Math.max(0, extraPacks ?? 0);
+  const total = packs * ADDONS.extraDocs.docs;
+  const planCapacity = Math.max(0, maxDocs - total);
+  const spent = Math.min(total, Math.max(0, used - planCapacity));
+  return { packs, total, spent, left: total - spent, planCapacity };
+}

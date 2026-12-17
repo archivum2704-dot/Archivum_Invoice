@@ -637,7 +637,15 @@
         "unpaid": "Impagada",
         "incomplete": "Incompleta",
         "paused": "Pausada"
-      }
+      },
+      "bonusTitle": "Documentos extra (bonos)",
+      "bonusPacks_one": "{{count}} bono · {{docs}} docs",
+      "bonusPacks_other": "{{count}} bonos · {{docs}} docs",
+      "bonusSpent_one": "{{value}} gastado",
+      "bonusSpent_other": "{{value}} gastados",
+      "bonusLeft": "{{left}} restantes de {{total}}",
+      "bonusInUse": "Los documentos del plan ya se agotaron: ahora se gastan los de tus bonos. No caducan.",
+      "bonusNotYet": "Se empiezan a gastar cuando se agoten los {{value}} documentos del plan. No caducan."
     },
     "preferences": {
       "language": "Idioma",
