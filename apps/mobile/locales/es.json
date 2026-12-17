@@ -335,7 +335,7 @@
     "deleteConfirm": "¿Estás seguro de que quieres eliminar \"{{name}}\"? Sus documentos quedarán sin cliente asignado.",
     "limitTitle": "Límite de clientes alcanzado",
     "limitDesc": "Tu plan actual permite hasta {{max}} cliente(s). Los planes Starter, Business y Pro incluyen {{paidClients}} clientes.",
-    "limitBullet1": "Plan Gratuito: 1 cliente",
+    "limitBullet1": "30 días de prueba al registrarte",
     "limitBullet2": "Starter, Business y Pro: {{paidClients}} clientes",
     "limitBullet3": "Planes de pago desde {{starterPrice}} €/mes + IVA",
     "paymentMethod": "Forma de pago",
@@ -386,7 +386,7 @@
     "deleteConfirm": "¿Estás seguro de que quieres eliminar \"{{name}}\"? Sus facturas de compra quedarán sin proveedor asignado.",
     "limitTitle": "Límite de clientes alcanzado",
     "limitDesc": "Tu plan actual permite hasta {{max}} cliente(s). Los planes Starter, Business y Pro incluyen {{paidClients}} clientes.",
-    "limitBullet1": "Plan Gratuito: 1 cliente",
+    "limitBullet1": "30 días de prueba al registrarte",
     "limitBullet2": "Starter, Business y Pro: {{paidClients}} clientes",
     "limitBullet3": "Planes de pago desde {{starterPrice}} €/mes + IVA",
     "paymentMethod": "Forma de pago",
@@ -463,12 +463,12 @@
       "emailSent": "Credenciales enviadas a {{email}}.",
       "emailNotSent": "No se pudo enviar el correo. Cópialas y pásaselas tú, o no podrá entrar."
     },
-    "limitFree": "Límite del plan gratuito",
+    "limitFree": "Límite de usuarios alcanzado",
     "limitReached": "Límite de usuarios alcanzado",
-    "limitDescFree": "El plan gratuito incluye 1 usuario. Los planes de pago incluyen {{paidUsers}} y admiten usuarios extra.",
+    "limitDescFree": "Tu cuenta no tiene un plan activo. Los planes incluyen {{paidUsers}} usuarios y admiten usuarios extra.",
     "limitDescPaidNoPrice": "Has llegado a {{max}} usuarios, el máximo de tu plan actual.",
     "limitDescPaid": "Has llegado a {{max}} usuarios. Añade usuarios extra por {{userPrice}} €/usuario/mes + IVA.",
-    "limitBullet1": "Plan Gratuito: 1 usuario",
+    "limitBullet1": "30 días de prueba al registrarte",
     "limitBullet2": "Starter, Business y Pro: {{paidUsers}} usuarios incluidos",
     "limitBullet3": "+{{userPrice}} €/mes + IVA por usuario adicional"
   },
@@ -553,7 +553,7 @@
       "companies": {
         "title": "Organiza por cliente",
         "description": "Da de alta tus clientes y proveedores y agrupa sus documentos.",
-        "b1": "Plan Gratuito: 1 cliente",
+        "b1": "30 días de prueba con todo incluido",
         "b2": "Planes de pago: {{paidClients}} clientes",
         "b3": "Los proveedores no cuentan para el límite"
       },
@@ -562,7 +562,7 @@
         "description": "Invita a tu equipo con roles y permisos personalizados por empresa.",
         "b1": "Roles: Administrador, Colaborador, Visor",
         "b2": "Acceso granular por empresa o carpeta",
-        "b3": "Gratuito: 1 usuario · De pago: {{paidUsers}} + extras"
+        "b3": "Cada plan: {{paidUsers}} usuarios + extras"
       },
       "search": {
         "title": "Encuentra todo al instante",
@@ -577,7 +577,7 @@
     "tipLabel": "CONSEJO",
     "empresasCreateFirst": {
       "title": "Crea tu primer cliente",
-      "description": "Agrupa tus documentos por cliente o departamento. El plan gratuito incluye 1 cliente."
+      "description": "Agrupa tus documentos por cliente o departamento."
     },
     "equipoInviteFirst": {
       "title": "Invita a tu equipo",
@@ -627,7 +627,7 @@
       "remaining": "{{count}} restantes",
       "baseMonthly": "Base: {{count}}/mes · acumulativos",
       "bonusDocs": " · +{{count}} bono",
-      "freeForever": "Gratuito · para siempre",
+      "freeForever": "Sin plan contratado",
       "manage": "Gestionar plan y facturación",
       "statuses": {
         "active": "Activa",
@@ -888,6 +888,18 @@
     "bodyIos": "Tu cuenta no tiene ahora mismo un plan activo, así que no puedes seguir usando Archivum.",
     "nothingDeleted": "No se ha borrado nada: en cuanto la cuenta tenga un plan, recuperas todo lo que habías creado.",
     "check": "Ya tengo un plan, comprobar",
-    "signOut": "Cerrar sesión"
+    "signOut": "Cerrar sesión",
+    "deleteAccount": "Eliminar mi cuenta"
+  },
+  "update": {
+    "storeTitle": "Hay una nueva versión de Archivum",
+    "storeBody": "La versión {{version}} ya está disponible. Actualiza para tener las últimas mejoras y correcciones.",
+    "storeBodyForced": "Para seguir usando Archivum tienes que instalar la versión {{version}}.",
+    "openPlayStore": "Actualizar en Google Play",
+    "openAppStore": "Actualizar en la App Store",
+    "notNow": "Ahora no",
+    "otaReady": "Hay una actualización lista.",
+    "restart": "Reiniciar",
+    "later": "Luego"
   }
 }

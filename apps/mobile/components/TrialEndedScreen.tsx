@@ -5,6 +5,7 @@ import { Lock } from "lucide-react-native";
 import { useColors } from "@/lib/colors";
 import { useAuth } from "@/context/auth-context";
 import { HIDE_PURCHASE_HINTS } from "@/lib/store-rules";
+import { DeleteAccountModal } from "@/components/DeleteAccountModal";
 
 /**
  * Pantalla que sustituye a la app cuando la prueba de 30 días ha terminado y
@@ -21,6 +22,9 @@ export function TrialEndedScreen() {
   const { t } = useTranslation();
   const { refreshProfile, signOut, isAdmin } = useAuth();
   const [checking, setChecking] = useState(false);
+  // Borrar la cuenta tiene que poder hacerse desde la app aunque esté
+  // bloqueada (App Store 5.1.1(v)); Ajustes no se puede abrir desde aquí.
+  const [deleteOpen, setDeleteOpen] = useState(false);
 
   const body = HIDE_PURCHASE_HINTS
     ? t("trialEnded.bodyIos")
@@ -46,6 +50,10 @@ export function TrialEndedScreen() {
       <TouchableOpacity onPress={() => { void signOut(); }}>
         <Text style={{ color: C.muted, fontSize: 14 }}>{t("trialEnded.signOut")}</Text>
       </TouchableOpacity>
+      <TouchableOpacity onPress={() => setDeleteOpen(true)}>
+        <Text style={{ color: C.muted, fontSize: 13, textDecorationLine: "underline" }}>{t("trialEnded.deleteAccount")}</Text>
+      </TouchableOpacity>
+      <DeleteAccountModal visible={deleteOpen} onClose={() => setDeleteOpen(false)} />
     </View>
   );
 }

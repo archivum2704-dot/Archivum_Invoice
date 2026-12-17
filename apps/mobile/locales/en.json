@@ -335,7 +335,7 @@
     "deleteConfirm": "Are you sure you want to delete \"{{name}}\"? Its documents will be unassigned.",
     "limitTitle": "Client limit reached",
     "limitDesc": "Your current plan allows up to {{max}} client(s). The Starter, Business and Pro plans include {{paidClients}} clients.",
-    "limitBullet1": "Free plan: 1 client",
+    "limitBullet1": "30-day trial when you sign up",
     "limitBullet2": "Starter, Business and Pro: {{paidClients}} clients",
     "limitBullet3": "Paid plans from €{{starterPrice}}/month + VAT",
     "paymentMethod": "Payment method",
@@ -386,7 +386,7 @@
     "deleteConfirm": "Are you sure you want to delete \"{{name}}\"? Its purchase invoices will be left without a supplier.",
     "limitTitle": "Client limit reached",
     "limitDesc": "Your current plan allows up to {{max}} client(s). The Starter, Business and Pro plans include {{paidClients}} clients.",
-    "limitBullet1": "Free plan: 1 client",
+    "limitBullet1": "30-day trial when you sign up",
     "limitBullet2": "Starter, Business and Pro: {{paidClients}} clients",
     "limitBullet3": "Paid plans from €{{starterPrice}}/month + VAT",
     "paymentMethod": "Payment method",
@@ -463,12 +463,12 @@
       "emailSent": "Credentials sent to {{email}}.",
       "emailNotSent": "The email could not be sent. Copy them and pass them on yourself, or they cannot sign in."
     },
-    "limitFree": "Free plan limit",
+    "limitFree": "User limit reached",
     "limitReached": "User limit reached",
-    "limitDescFree": "The free plan includes 1 user. Paid plans include {{paidUsers}} and allow extra users.",
+    "limitDescFree": "Your account has no active plan. Plans include {{paidUsers}} users and allow extra users.",
     "limitDescPaidNoPrice": "You've reached {{max}} users, the maximum for your current plan.",
     "limitDescPaid": "You've reached {{max}} users. Add extra users for €{{userPrice}}/user/month + VAT.",
-    "limitBullet1": "Free plan: 1 user",
+    "limitBullet1": "30-day trial when you sign up",
     "limitBullet2": "Starter, Business and Pro: {{paidUsers}} users included",
     "limitBullet3": "+€{{userPrice}}/month + VAT per extra user"
   },
@@ -553,7 +553,7 @@
       "companies": {
         "title": "Organize by client",
         "description": "Add your clients and suppliers and group their documents.",
-        "b1": "Free plan: 1 client",
+        "b1": "30-day trial with everything included",
         "b2": "Paid plans: {{paidClients}} clients",
         "b3": "Suppliers don't count towards the limit"
       },
@@ -562,7 +562,7 @@
         "description": "Invite teammates with custom roles and per-company permissions.",
         "b1": "Roles: Admin, Member, Viewer",
         "b2": "Granular access per company or folder",
-        "b3": "Free: 1 user · Paid: {{paidUsers}} + extras"
+        "b3": "Every plan: {{paidUsers}} users + extras"
       },
       "search": {
         "title": "Find anything instantly",
@@ -577,7 +577,7 @@
     "tipLabel": "TIP",
     "empresasCreateFirst": {
       "title": "Create your first client",
-      "description": "Group documents by client or department. The free plan includes 1 client."
+      "description": "Group documents by client or department."
     },
     "equipoInviteFirst": {
       "title": "Invite your team",
@@ -627,7 +627,7 @@
       "remaining": "{{count}} remaining",
       "baseMonthly": "Base: {{count}}/mo · cumulative",
       "bonusDocs": " · +{{count}} bonus",
-      "freeForever": "Free · forever",
+      "freeForever": "No plan",
       "manage": "Manage plan & billing",
       "statuses": {
         "active": "Active",
@@ -888,6 +888,18 @@
     "bodyIos": "Your account doesn't have an active plan right now, so you can't keep using Archivum.",
     "nothingDeleted": "Nothing has been deleted: as soon as the account has a plan, you'll get back everything you created.",
     "check": "I have a plan, check again",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "deleteAccount": "Delete my account"
+  },
+  "update": {
+    "storeTitle": "A new version of Archivum is available",
+    "storeBody": "Version {{version}} is now available. Update to get the latest improvements and fixes.",
+    "storeBodyForced": "To keep using Archivum you need to install version {{version}}.",
+    "openPlayStore": "Update on Google Play",
+    "openAppStore": "Update on the App Store",
+    "notNow": "Not now",
+    "otaReady": "An update is ready.",
+    "restart": "Restart",
+    "later": "Later"
   }
 }
