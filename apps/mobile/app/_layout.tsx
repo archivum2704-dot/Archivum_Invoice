@@ -17,6 +17,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { AuthProvider } from "@/context/auth-context";
 import { ThemeProvider } from "@/context/theme-context";
+import { BiometricGate } from "@/components/BiometricGate";
 import { UpdatePrompt } from "@/components/UpdatePrompt";
 // Local supabase client (uses EXPO_PUBLIC_ env vars — avoids shared lib issues)
 import "@/lib/supabase";
@@ -49,7 +50,9 @@ export default function RootLayout() {
         <SafeAreaProvider>
           <ThemeProvider>
             <AuthProvider>
-              <Stack screenOptions={{ headerShown: false }} />
+              <BiometricGate>
+                <Stack screenOptions={{ headerShown: false }} />
+              </BiometricGate>
               <StatusBar style="auto" />
               <UpdatePrompt />
             </AuthProvider>
