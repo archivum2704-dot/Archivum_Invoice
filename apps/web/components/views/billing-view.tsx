@@ -330,7 +330,7 @@ export function BillingView() {
                 <div className="bg-muted/60 rounded-xl p-2.5 text-center">
                   <Users className="w-3.5 h-3.5 mx-auto mb-0.5 text-muted-foreground" />
                   <p className="text-sm font-bold text-foreground">{plan.users}</p>
-                  <p className="text-[10px] text-muted-foreground leading-tight">usuario{plan.users !== 1 ? "s" : ""}</p>
+                  <p className="text-[10px] text-muted-foreground leading-tight">usuarios</p>
                 </div>
                 <div className="bg-muted/60 rounded-xl p-2.5 text-center">
                   <FileText className="w-3.5 h-3.5 mx-auto mb-0.5 text-muted-foreground" />
