@@ -5,8 +5,8 @@ import { createClient as createAdminClient } from '@supabase/supabase-js'
 import { getStripe, isMissingStripeObject } from '@/lib/stripe'
 import { getBillingStore } from '@/lib/store-billing-server'
 import { serverError } from '@/lib/api-errors'
+import { appOrigin } from '@/lib/app-origin'
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://archivum2704-dot.vercel.app'
 
 export async function POST(req: NextRequest) {
   try {
@@ -52,7 +52,7 @@ export async function POST(req: NextRequest) {
     try {
       session = await getStripe().billingPortal.sessions.create({
         customer: org.stripe_customer_id,
-        return_url: `${APP_URL}/configuracion/billing`,
+        return_url: `${appOrigin(req)}/configuracion/billing`,
         // Creada por scripts/stripe/setup.ts. Sin ella, Stripe usa la
         // configuración por defecto del panel (y falla si nunca se guardó).
         ...(process.env.STRIPE_PORTAL_CONFIGURATION_ID && {

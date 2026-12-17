@@ -54,10 +54,17 @@ export default function LoginPage() {
   // before entering (RD 1007/2023 art. 8.4; AEAT example, apartado 2.c).
   const [taxAccess, setTaxAccess] = useState(false)
 
+  // Where the sign-in was interrupted (set by lib/supabase/proxy.ts). Only an
+  // internal path is followed, never another site.
+  const safeNext = (): string | null => {
+    const next = new URLSearchParams(window.location.search).get('next')
+    return next && next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/auth/') ? next : null
+  }
+
   // Set (or clear) the mode only once the password was accepted, then enter.
   const enter = () => {
     setTaxAccessCookie(taxAccess)
-    router.push(taxAccess ? TAX_ACCESS_HOME : '/dashboard'); router.refresh()
+    router.push(taxAccess ? TAX_ACCESS_HOME : safeNext() ?? '/dashboard'); router.refresh()
   }
 
   const input = 'w-full px-3 py-2.5 text-sm bg-background border border-input rounded-lg focus:outline-none focus:ring-2 focus:ring-ring placeholder:text-muted-foreground'
