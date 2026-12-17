@@ -3,6 +3,8 @@ import { cookies } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
 import { AppShell } from '@/components/app-shell'
 import { SubscriptionBanner } from '@/components/subscription-banner'
+import { PaymentRequiredGate } from '@/components/payment-required-gate'
+import { paymentRequired } from '@/lib/pricing'
 
 /** How many days between subscription expiry and data deletion */
 const GRACE_DAYS = 15
@@ -25,7 +27,7 @@ export default async function ProtectedLayout({ children }: { children: React.Re
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('id, active_session_id, current_org_id')
+    .select('id, active_session_id, current_org_id, platform_role')
     .eq('id', user.id)
     .single()
 
@@ -59,17 +61,21 @@ export default async function ProtectedLayout({ children }: { children: React.Re
   // ── Subscription status check ──────────────────────────────────────────────
   const orgId = profile?.current_org_id
   let subscriptionBanner: React.ReactNode = null
+  // Prueba de 30 días terminada sin contratar: la app queda bloqueada hasta
+  // pagar (lib/pricing.ts → paymentRequired; decisión del 17 dic 2026).
+  let mustPay = false
 
   if (orgId) {
     const { data: org } = await supabase
       .from('organizations')
       .select(
-        'subscription_status, subscription_plan, current_period_end, doc_quota_pool, deletion_scheduled_at, expiry_notified_at'
+        'subscription_status, subscription_plan, current_period_end, doc_quota_pool, deletion_scheduled_at, expiry_notified_at, trial_ends_at, stripe_subscription_id'
       )
       .eq('id', orgId)
       .single()
 
     if (org) {
+      mustPay = paymentRequired(org, { isPlatformAdmin: profile?.platform_role === 'super_admin' })
       const now         = new Date()
       const periodEnd   = org.current_period_end ? new Date(org.current_period_end) : null
       const isExpired   = ['canceled', 'unpaid'].includes(org.subscription_status ?? '') && periodEnd && now > periodEnd
@@ -119,7 +125,7 @@ export default async function ProtectedLayout({ children }: { children: React.Re
   return (
     <AppShell>
       {subscriptionBanner}
-      {children}
+      <PaymentRequiredGate required={mustPay}>{children}</PaymentRequiredGate>
     </AppShell>
   )
 }

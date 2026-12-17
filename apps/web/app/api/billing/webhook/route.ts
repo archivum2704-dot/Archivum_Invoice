@@ -34,8 +34,23 @@ async function topUpDocs(admin: ReturnType<typeof getAdmin>, orgId: string, docs
   if (error) console.error('[webhook] renew_doc_quota', orgId, error)
 }
 
+/** Suma bonos comprados al contador extra_docs_quantity (registro, no cupo). */
+async function addDocsPacks(admin: ReturnType<typeof getAdmin>, orgId: string, packs: number) {
+  const { data } = await admin.from('organizations').select('extra_docs_quantity').eq('id', orgId).single()
+  const { error } = await admin.from('organizations')
+    .update({ extra_docs_quantity: (data?.extra_docs_quantity ?? 0) + packs })
+    .eq('id', orgId)
+  if (error) console.error('[webhook] extra_docs_quantity', orgId, error)
+}
+
+/**
+ * Documentos del plan. Desde el 17 de diciembre de 2026 el límite es la
+ * capacidad acumulada (enforce_doc_quota cuenta los documentos guardados,
+ * migración 20261217_planes_basico.sql); la bolsa doc_quota_pool ya no
+ * bloquea nada, pero se sigue recargando por si esa migración aún no está.
+ */
 function monthlyDocs(plan: string | null | undefined) {
-  return plan && plan in PLANS ? PLANS[plan as PlanId].docsPerMonth : 0
+  return plan && plan in PLANS ? PLANS[plan as PlanId].docs : 0
 }
 
 export async function POST(req: NextRequest) {
@@ -68,6 +83,18 @@ export async function POST(req: NextRequest) {
 
       case 'checkout.session.completed': {
         const session = event.data.object as Stripe.Checkout.Session
+
+        // Bonos de documentos comprados sin suscripción (/api/billing/buy-docs).
+        if (session.mode === 'payment') {
+          const packs = Number(session.metadata?.docs_packs ?? 0) || 0
+          const payOrgId = session.metadata?.org_id
+          if (packs > 0 && payOrgId && session.payment_status === 'paid') {
+            await topUpDocs(admin, payOrgId, packs * ADDONS.extraDocs.docs)
+            await addDocsPacks(admin, payOrgId, packs)
+            await admin.from('billing_events').update({ organization_id: payOrgId }).eq('stripe_event_id', event.id)
+          }
+          break
+        }
         if (session.mode !== 'subscription') break
         const orgId = await getOrgId(admin, session.customer as string, session.metadata?.org_id)
         if (!orgId) break
@@ -78,6 +105,7 @@ export async function POST(req: NextRequest) {
 
         // Detect which base plan was purchased
         const checkoutPlanMap: Record<string, string> = {
+          [PRICES.basico]:   'basico',
           [PRICES.starter]:  'starter',
           [PRICES.business]: 'business',
           [PRICES.pro]:      'pro',
@@ -106,6 +134,7 @@ export async function POST(req: NextRequest) {
         const packsOnSub = sub.items.data.some((i: any) => i.price.lookup_key === PRICES.extraDocs)
         const extraDocsPacks = packsOnSub ? 0 : (Number(session.metadata?.extra_docs ?? 0) || 0)
         await topUpDocs(admin, orgId, monthlyDocs(checkoutPlan) + extraDocsPacks * ADDONS.extraDocs.docs)
+        if (extraDocsPacks > 0) await addDocsPacks(admin, orgId, extraDocsPacks)
 
         // Update org_id on billing_events row
         await admin.from('billing_events').update({ organization_id: orgId }).eq('stripe_event_id', event.id)
@@ -124,6 +153,7 @@ export async function POST(req: NextRequest) {
 
         // Detect active plan from subscription items
         const planMap: Record<string, string> = {
+          [PRICES.basico]:   'basico',
           [PRICES.starter]:  'starter',
           [PRICES.business]: 'business',
           [PRICES.pro]:      'pro',
@@ -137,16 +167,19 @@ export async function POST(req: NextRequest) {
           subscription_status:       sub.status,
           current_period_end:        sub.current_period_end ? new Date(sub.current_period_end * 1000).toISOString() : null,
           extra_users_quantity:      extraUsersItem?.quantity     ?? 0,
-          extra_docs_quantity:       extraDocsItem?.quantity      ?? 0,
           extra_companies_quantity:  extraCompaniesItem?.quantity ?? 0,
           ...(detectedPlan && { subscription_plan: detectedPlan }),
         }
+        // Los bonos se pagan aparte (pago único, ver update-addons) y no son
+        // una línea de la suscripción: extra_docs_quantity cuenta los bonos
+        // comprados y solo se toca aquí si existiera una línea antigua.
+        if (extraDocsItem) update.extra_docs_quantity = extraDocsItem.quantity ?? 0
         if (sub.trial_end) update.trial_ends_at = new Date(sub.trial_end * 1000).toISOString()
 
         // Bonus packs bought later (update-addons) arrive as a higher quantity
         // on the subscription: add only the packs that are new.
         const { data: before } = await admin.from('organizations').select('extra_docs_quantity').eq('id', orgId).single()
-        const newPacks = (extraDocsItem?.quantity ?? 0) - (before?.extra_docs_quantity ?? 0)
+        const newPacks = extraDocsItem ? (extraDocsItem.quantity ?? 0) - (before?.extra_docs_quantity ?? 0) : 0
 
         if (event.type === 'customer.subscription.deleted') {
           update.stripe_subscription_id = null
@@ -163,8 +196,25 @@ export async function POST(req: NextRequest) {
 
       case 'invoice.payment_succeeded': {
         const inv = event.data.object as Stripe.Invoice
-        const orgId = await getOrgId(admin, inv.customer as string)
+        const orgId = await getOrgId(admin, inv.customer as string, inv.metadata?.org_id)
         if (!orgId) break
+
+        // Factura suelta de bonos de documentos (update-addons): suma los
+        // documentos y no toca el estado de la suscripción (durante la prueba
+        // la pondría en «active»).
+        // Factura del Checkout de bonos sin suscripción: los documentos ya se
+        // sumaron en checkout.session.completed; no hay suscripción que tocar.
+        if (inv.metadata?.bono_checkout === '1') {
+          await admin.from('billing_events').update({ organization_id: orgId }).eq('stripe_event_id', event.id)
+          break
+        }
+        const docsPacks = Number(inv.metadata?.docs_packs ?? 0) || 0
+        if (docsPacks > 0) {
+          await topUpDocs(admin, orgId, docsPacks * ADDONS.extraDocs.docs)
+          await addDocsPacks(admin, orgId, docsPacks)
+          await admin.from('billing_events').update({ organization_id: orgId }).eq('stripe_event_id', event.id)
+          break
+        }
         const periodEnd = inv.lines.data[0]?.period?.end
           ? new Date(inv.lines.data[0].period.end * 1000).toISOString()
           : null

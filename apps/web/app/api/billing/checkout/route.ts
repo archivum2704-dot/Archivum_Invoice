@@ -4,14 +4,16 @@ import { createClient as createAdminClient } from '@supabase/supabase-js'
 import { LEGAL_VERSION } from '@/lib/legal/version'
 import { getIvaTaxRateId } from '@/lib/stripe-tax'
 import { getStripe, PRICES } from '@/lib/stripe'
-import { TRIAL_DAYS, isTrialAvailable, type PlanId } from '@/lib/pricing'
+import { getOrCreateCustomer } from '@/lib/stripe-customer'
+import { type PlanId } from '@/lib/pricing'
 import { getBillingStore } from '@/lib/store-billing-server'
 import { serverError } from '@/lib/api-errors'
+import { appOrigin } from '@/lib/app-origin'
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://archivum2704-dot.vercel.app'
 
 // Map PlanId → Stripe lookup key
 const PLAN_PRICE_KEY: Record<Exclude<PlanId, 'free'>, string> = {
+  basico:   PRICES.basico,
   starter:  PRICES.starter,
   business: PRICES.business,
   pro:      PRICES.pro,
@@ -79,18 +81,9 @@ export async function POST(req: NextRequest) {
     }
     const legalMeta = { legal_version: LEGAL_VERSION, legal_accepted_at: new Date().toISOString(), immediate_start_requested: 'yes' }
 
-    // Get or create Stripe customer
-    let customerId = org.stripe_customer_id
-    if (!customerId) {
-      const { data: profile } = await supabase.from('profiles').select('email').eq('id', user.id).single()
-      const customer = await getStripe().customers.create({
-        email: profile?.email ?? user.email,
-        name: org.name,
-        metadata: { org_id: orgId },
-      })
-      customerId = customer.id
-      await admin.from('organizations').update({ stripe_customer_id: customerId }).eq('id', orgId)
-    }
+    // Cliente de Stripe (uno nuevo si el guardado es de la época de pruebas).
+    const { data: profile } = await supabase.from('profiles').select('email').eq('id', user.id).single()
+    const customerId = await getOrCreateCustomer(getStripe(), admin, { id: orgId, name: org.name, stripe_customer_id: org.stripe_customer_id }, profile?.email ?? user.email)
 
     const stripe   = getStripe()
     const lookupKey = PLAN_PRICE_KEY[planId as Exclude<PlanId, 'free'>]
@@ -118,7 +111,9 @@ export async function POST(req: NextRequest) {
       .single()
 
     const finalExtraUsers = extraUsers > 0 ? extraUsers : (orgExtras?.extra_users_quantity ?? 0)
-    const finalExtraDocs  = extraDocs  > 0 ? extraDocs  : (orgExtras?.extra_docs_quantity  ?? 0)
+    // Los bonos son de pago único: solo los que se piden ahora. Antes se
+    // volvían a cobrar los ya comprados al contratar de nuevo tras cancelar.
+    const finalExtraDocs  = extraDocs  > 0 ? extraDocs  : 0
 
     if (finalExtraUsers > 0 && usersPrice.data[0]) {
       lineItems.push({ price: usersPrice.data[0].id, quantity: finalExtraUsers })
@@ -131,9 +126,9 @@ export async function POST(req: NextRequest) {
     const iva = await getIvaTaxRateId(stripe)
     for (const item of lineItems) item.tax_rates = [iva]
 
-    // Primera contratación → prueba gratuita (una sola por organización).
-    const paidPlan  = planId as Exclude<PlanId, 'free'>
-    const trialDays = isTrialAvailable(org) ? TRIAL_DAYS[paidPlan] : 0
+    // La única prueba gratuita es la de los 30 días del registro (17 dic 2026).
+    // Contratar después no da otra: se cobra hoy, salvo que aún queden días de
+    // esa prueba (abajo).
     // Contracting during the sign-up trial keeps the days left: Stripe charges
     // when the trial would have ended. Stripe wants trial_end at least 48 h
     // ahead; closer than that, the charge simply starts now.
@@ -148,15 +143,13 @@ export async function POST(req: NextRequest) {
       mode: 'subscription',
       line_items: lineItems,
       subscription_data: {
-        ...(keepTrialUntil
-          ? { trial_end: keepTrialUntil }
-          : trialDays > 0 && { trial_period_days: trialDays }),
+        ...(keepTrialUntil && { trial_end: keepTrialUntil }),
         metadata: { org_id: orgId, plan_id: planId, ...legalMeta },
       },
       // extra_docs: bonus packs paid in this checkout, so the webhook can add them to the quota.
       metadata: { org_id: orgId, plan_id: planId, extra_docs: String(finalExtraDocs), ...legalMeta },
-      success_url: `${APP_URL}/configuracion/billing?success=1`,
-      cancel_url:  `${APP_URL}/configuracion/billing`,
+      success_url: `${appOrigin(req)}/configuracion/billing/completado?tipo=plan`,
+      cancel_url:  `${appOrigin(req)}/configuracion/billing`,
       allow_promotion_codes: true,
       billing_address_collection: 'auto',
       locale: 'es',

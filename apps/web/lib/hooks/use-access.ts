@@ -1,5 +1,6 @@
 import { useOrganization } from '@/lib/context/organization-context'
 import { useMemberCompanyAccess } from '@/lib/hooks/use-members'
+import { useBilling } from '@/lib/hooks/use-billing'
 import type { AccessContext } from '@/lib/permissions'
 
 /**
@@ -18,8 +19,14 @@ export function useAccessContext(): { ctx: AccessContext; loading: boolean } {
     needsLookup ? userProfile?.id ?? null : null,
   )
 
+  // Plan modules: while the billing status loads, assume they are included so
+  // nothing flashes locked for the plans that have them.
+  const { billing } = useBilling(currentOrg?.id ?? null)
+
   return {
     ctx: {
+      planHasOrders: isPlatformAdmin || billing?.hasOrders !== false,
+      planHasInventory: isPlatformAdmin || billing?.hasInventory !== false,
       isPlatformAdmin,
       isOrgAdmin,
       isViewer,

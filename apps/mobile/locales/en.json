@@ -309,7 +309,7 @@
   },
   "empresas": {
     "title": "Clients",
-    "companiesCount": "{{current}} / {{max}} clients",
+    "companiesCount": "{{current}} / {{max}} active clients and suppliers",
     "searchPlaceholder": "Search client, Tax ID...",
     "noResults": "No results",
     "noCompanies": "No clients",
@@ -333,11 +333,11 @@
     "saveChanges": "Save changes",
     "deleteTitle": "Delete client",
     "deleteConfirm": "Are you sure you want to delete \"{{name}}\"? Its documents will be unassigned.",
-    "limitTitle": "Client limit reached",
-    "limitDesc": "Your current plan allows up to {{max}} client(s). The Starter, Business and Pro plans include {{paidClients}} clients.",
-    "limitBullet1": "Free plan: 1 client",
-    "limitBullet2": "Starter, Business and Pro: {{paidClients}} clients",
-    "limitBullet3": "Paid plans from €{{starterPrice}}/month + VAT",
+    "limitTitle": "Client and supplier limit reached",
+    "limitDesc": "Your current plan allows up to {{max}} active clients and suppliers. Plans include {{minClients}} to {{maxClients}}.",
+    "limitBullet1": "30-day trial when you sign up",
+    "limitBullet2": "From {{minClients}} (Básico) to {{maxClients}} (Pro) clients and suppliers",
+    "limitBullet3": "Plans from €{{basicoPrice}}/month + VAT",
     "paymentMethod": "Payment method",
     "paymentDueDays": "Due (days)",
     "paymentDueDaysHint": "Days from the invoice date. Used to suggest the due date when invoicing.",
@@ -360,7 +360,7 @@
   },
   "proveedores": {
     "title": "Suppliers",
-    "companiesCount": "{{current}} / {{max}} clients",
+    "companiesCount": "{{current}} / {{max}} active clients and suppliers",
     "searchPlaceholder": "Search supplier, tax ID...",
     "noResults": "No results",
     "noCompanies": "No suppliers",
@@ -384,11 +384,11 @@
     "saveChanges": "Save changes",
     "deleteTitle": "Delete supplier",
     "deleteConfirm": "Are you sure you want to delete \"{{name}}\"? Its purchase invoices will be left without a supplier.",
-    "limitTitle": "Client limit reached",
-    "limitDesc": "Your current plan allows up to {{max}} client(s). The Starter, Business and Pro plans include {{paidClients}} clients.",
-    "limitBullet1": "Free plan: 1 client",
-    "limitBullet2": "Starter, Business and Pro: {{paidClients}} clients",
-    "limitBullet3": "Paid plans from €{{starterPrice}}/month + VAT",
+    "limitTitle": "Client and supplier limit reached",
+    "limitDesc": "Your current plan allows up to {{max}} active clients and suppliers. Plans include {{minClients}} to {{maxClients}}.",
+    "limitBullet1": "30-day trial when you sign up",
+    "limitBullet2": "From {{minClients}} (Básico) to {{maxClients}} (Pro) clients and suppliers",
+    "limitBullet3": "Plans from €{{basicoPrice}}/month + VAT",
     "paymentMethod": "Payment method",
     "paymentDueDays": "Due (days)",
     "paymentDueDaysHint": "Days from the invoice date. Used to suggest the due date when recording a purchase.",
@@ -463,12 +463,12 @@
       "emailSent": "Credentials sent to {{email}}.",
       "emailNotSent": "The email could not be sent. Copy them and pass them on yourself, or they cannot sign in."
     },
-    "limitFree": "Free plan limit",
+    "limitFree": "User limit reached",
     "limitReached": "User limit reached",
-    "limitDescFree": "The free plan includes 1 user. Paid plans include {{paidUsers}} and allow extra users.",
+    "limitDescFree": "Your account has no active plan. Plans include {{paidUsers}} users and allow extra users.",
     "limitDescPaidNoPrice": "You've reached {{max}} users, the maximum for your current plan.",
     "limitDescPaid": "You've reached {{max}} users. Add extra users for €{{userPrice}}/user/month + VAT.",
-    "limitBullet1": "Free plan: 1 user",
+    "limitBullet1": "30-day trial when you sign up",
     "limitBullet2": "Starter, Business and Pro: {{paidUsers}} users included",
     "limitBullet3": "+€{{userPrice}}/month + VAT per extra user"
   },
@@ -506,7 +506,7 @@
     "viewLibrary": "View library",
     "uploadAnother": "Upload another",
     "quotaExpired": "Your subscription has expired. Renew it to upload documents.",
-    "quotaReached": "You've reached your plan's document limit. The quota renews next month or you can add extra documents.",
+    "quotaReached": "You've reached your plan's document capacity. You can move to a higher plan or buy a 250-document pack.",
     "quotaEmpty": "Quota exhausted",
     "goBack": "Go back",
     "errorCamera": "Could not access camera or gallery.",
@@ -553,16 +553,16 @@
       "companies": {
         "title": "Organize by client",
         "description": "Add your clients and suppliers and group their documents.",
-        "b1": "Free plan: 1 client",
-        "b2": "Paid plans: {{paidClients}} clients",
-        "b3": "Suppliers don't count towards the limit"
+        "b1": "30-day trial with everything included",
+        "b2": "Plans: {{minClients}} to {{maxClients}} clients and suppliers",
+        "b3": "Clients and suppliers count the same"
       },
       "team": {
         "title": "Work as a team",
         "description": "Invite teammates with custom roles and per-company permissions.",
         "b1": "Roles: Admin, Member, Viewer",
         "b2": "Granular access per company or folder",
-        "b3": "Free: 1 user · Paid: {{paidUsers}} + extras"
+        "b3": "Every plan: {{paidUsers}} users + extras"
       },
       "search": {
         "title": "Find anything instantly",
@@ -577,7 +577,7 @@
     "tipLabel": "TIP",
     "empresasCreateFirst": {
       "title": "Create your first client",
-      "description": "Group documents by client or department. The free plan includes 1 client."
+      "description": "Group documents by client or department."
     },
     "equipoInviteFirst": {
       "title": "Invite your team",
@@ -625,9 +625,9 @@
       "companies": "Companies",
       "docsAvailable": "Available documents",
       "remaining": "{{count}} remaining",
-      "baseMonthly": "Base: {{count}}/mo · cumulative",
+      "baseMonthly": "Plan capacity: {{count}} documents",
       "bonusDocs": " · +{{count}} bonus",
-      "freeForever": "Free · forever",
+      "freeForever": "No plan",
       "manage": "Manage plan & billing",
       "statuses": {
         "active": "Active",
@@ -784,6 +784,7 @@
     "deniedTitle": "You don't have permission to view this tab",
     "deniedRole": "Your role in this organization does not include access to this section. If you need it, ask an administrator to adjust your permissions.",
     "deniedNoCompanies": "You have no assigned client with upload permission yet. Ask an administrator to assign you at least one.",
+    "deniedPlan": "Your Básico plan includes invoicing and document archive. Orders, delivery notes and inventory are in the Starter, Business and Pro plans.",
     "backToDashboard": "Back to home"
   },
   "delivery": {
@@ -880,5 +881,50 @@
       "retry": "Try again",
       "signOut": "Sign out"
     }
+  },
+  "biometric": {
+    "method": {
+      "faceId": "Face ID",
+      "touchId": "Touch ID",
+      "face": "face unlock",
+      "fingerprint": "your fingerprint",
+      "generic": "your fingerprint or face"
+    },
+    "prompt": "Unlock Archivum",
+    "setting": {
+      "label": "Unlock with {{method}}",
+      "hint": "Asked when the app opens and after 5 minutes away.",
+      "confirm": "Confirm to turn it on",
+      "failed": "Could not verify. It was not turned on."
+    },
+    "lock": {
+      "title": "Archivum is locked",
+      "body": "Use {{method}} to see your documents.",
+      "unlock": "Unlock with {{method}}",
+      "usePassword": "Sign in with your password",
+      "failed": "Not recognised. Try again or sign in with your password.",
+      "unavailable": "This phone no longer has a fingerprint or face set up. Sign in with your password."
+    }
+  },
+  "trialEnded": {
+    "title": "Your free trial has ended",
+    "bodyAdmin": "To keep using Archivum you need a plan. Subscribe from the Archivum web app in a browser, with this same account.",
+    "bodyMember": "To keep using Archivum, the owner or an administrator of your organization needs to subscribe to a plan.",
+    "bodyIos": "Your account doesn't have an active plan right now, so you can't keep using Archivum.",
+    "nothingDeleted": "Nothing has been deleted: as soon as the account has a plan, you'll get back everything you created.",
+    "check": "I have a plan, check again",
+    "signOut": "Sign out",
+    "deleteAccount": "Delete my account"
+  },
+  "update": {
+    "storeTitle": "A new version of Archivum is available",
+    "storeBody": "Version {{version}} is now available. Update to get the latest improvements and fixes.",
+    "storeBodyForced": "To keep using Archivum you need to install version {{version}}.",
+    "openPlayStore": "Update on Google Play",
+    "openAppStore": "Update on the App Store",
+    "notNow": "Not now",
+    "otaReady": "An update is ready.",
+    "restart": "Restart",
+    "later": "Later"
   }
 }

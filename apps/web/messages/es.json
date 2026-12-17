@@ -1167,7 +1167,7 @@
     "gotIt": "Entendido",
     "empresasCreateFirst": {
       "title": "Crea tu primer cliente",
-      "description": "Agrupa tus documentos por cliente o departamento. El plan gratuito incluye 1 cliente."
+      "description": "Agrupa tus documentos por cliente o departamento. Cada plan incluye 20 clientes."
     },
     "usersInviteFirst": {
       "title": "Invita a tu equipo",
@@ -1225,6 +1225,8 @@
     "deniedTitle": "No tienes permisos para ver esta pestaña",
     "deniedRole": "Tu rol en esta organización no incluye el acceso a esta sección. Si necesitas entrar, pídele a un administrador que ajuste tus permisos.",
     "deniedNoCompanies": "Todavía no tienes ningún cliente asignado con permiso para subir documentos. Pídele a un administrador que te asigne al menos uno.",
+    "deniedPlan": "Tu plan Básico incluye facturación y archivo documental. Los pedidos, los albaranes y el inventario están en los planes Starter, Business y Pro.",
+    "seePlans": "Ver planes",
     "backToDashboard": "Volver al panel principal"
   },
   "email": {

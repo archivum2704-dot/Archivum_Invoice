@@ -12,7 +12,7 @@ import { useTranslations } from "next-intl"
 import { useOrganization } from "@/lib/context/organization-context"
 import { useCompanies } from "@/lib/hooks/use-companies"
 import { useBilling } from "@/lib/hooks/use-billing"
-import { PLANS, TRIAL_DAYS } from "@/lib/pricing"
+import { PLANS } from "@/lib/pricing"
 import { createClient } from "@/lib/supabase/client"
 import { useRouter } from "next/navigation"
 import { Coachmark } from "@/components/coachmark"
@@ -313,12 +313,12 @@ function UpgradeModal({ onClose, isFreePlan }: { onClose: () => void; isFreePlan
           </button>
         </div>
         <h2 className="text-base font-semibold text-foreground mb-1">
-          {isFreePlan ? "Límite del plan gratuito" : "Límite de clientes alcanzado"}
+          {isFreePlan ? "Sin plan contratado" : "Límite de clientes y proveedores alcanzado"}
         </h2>
         <p className="text-sm text-muted-foreground mb-5">
           {isFreePlan
-            ? `El plan gratuito incluye 1 cliente. Los planes Starter, Business y Pro incluyen 20, desde ${PLANS.starter.priceLabel}/mes + IVA.`
-            : "Has alcanzado el límite de clientes de tu plan."}
+            ? `Contrata un plan para añadir clientes y proveedores: desde ${PLANS.basico.records} con Básico (${PLANS.basico.priceLabel}/mes + IVA) hasta ${PLANS.pro.records.toLocaleString("es-ES")} con Pro.`
+            : "Has alcanzado el límite de clientes y proveedores activos de tu plan. Puedes pasar a un plan superior o desactivar fichas que ya no uses."}
         </p>
         <div className="space-y-2">
           {isFreePlan && (
@@ -326,7 +326,7 @@ function UpgradeModal({ onClose, isFreePlan }: { onClose: () => void; isFreePlan
               onClick={() => { router.push("/configuracion/billing"); onClose() }}
               className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-primary text-primary-foreground text-sm font-semibold rounded-xl hover:bg-primary/90 transition-colors"
             >
-              Ver planes — {TRIAL_DAYS.pro} días de Pro gratis
+              Ver planes
             </button>
           )}
           <button

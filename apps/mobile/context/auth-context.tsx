@@ -1,4 +1,5 @@
 import { explainAuthEmailError } from "@/lib/auth-email-errors";
+import { PLANS } from "@/lib/pricing";
 import { createContext, useContext, useEffect, useRef, useState, ReactNode } from "react";
 import { Alert } from "react-native";
 import { Session } from "@supabase/supabase-js";
@@ -25,6 +26,9 @@ interface Organization {
   logo_url: string | null;
   subscription_plan: string | null;
   subscription_status: string | null;
+  /** Fin de la prueba de 30 días del registro (bloqueo al acabar). */
+  trial_ends_at?: string | null;
+  stripe_subscription_id?: string | null;
 }
 
 type SignInResult = { error: string | null; mfaRequired: boolean };
@@ -38,6 +42,10 @@ interface AuthContextType {
   isPlatformAdmin: boolean;
   isAdmin: boolean;
   isPaid: boolean;
+  /** Pedidos y albaranes: todos los planes menos Básico (y la prueba). */
+  hasOrders: boolean;
+  /** Inventario: todos los planes menos Básico (y la prueba). */
+  hasInventory: boolean;
   loading: boolean;
   /** True once password sign-in succeeds but the account has a verified TOTP
    * factor still awaiting its challenge — mirrors the web's aal1→aal2 gate. */
@@ -89,6 +97,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const isPaid =
     !!org && org.subscription_plan !== "free" && !!org.subscription_plan &&
     !INACTIVE.includes(org.subscription_status ?? "");
+  // Sin plan o con un plan desconocido no se esconde nada aquí: de eso ya se
+  // encargan isPaid y el bloqueo de fin de prueba.
+  const planModules = org?.subscription_plan ? (PLANS as Record<string, { orders: boolean; inventory: boolean }>)[org.subscription_plan] : undefined;
+  const hasOrders = org?.subscription_plan === "basico" ? false : planModules?.orders ?? true;
+  const hasInventory = org?.subscription_plan === "basico" ? false : planModules?.inventory ?? true;
 
   /* ── Load profile + org + single-device check ──────────────────────────── */
   // Called after every sign-in and after the MFA challenge, both times right
@@ -148,7 +161,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (p.current_org_id) {
       const { data: o } = await supabase
         .from("organizations")
-        .select("id, name, access_code, cif, logo_url, subscription_plan, subscription_status")
+        .select("id, name, access_code, cif, logo_url, subscription_plan, subscription_status, trial_ends_at, stripe_subscription_id")
         .eq("id", p.current_org_id)
         .single();
       setOrg(o ?? null);
@@ -260,7 +273,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const upperCode = code.trim().toUpperCase();
       const { data: orgData } = await supabase
         .from("organizations")
-        .select("id, name, access_code, cif, logo_url, subscription_plan, subscription_status")
+        .select("id, name, access_code, cif, logo_url, subscription_plan, subscription_status, trial_ends_at, stripe_subscription_id")
         .eq("access_code", upperCode)
         .single();
 
@@ -338,7 +351,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider value={{
-      session, profile, org, orgId, role, isPlatformAdmin, isAdmin, isPaid, loading, mfaPending, profileFailed,
+      session, profile, org, orgId, role, isPlatformAdmin, isAdmin, isPaid, hasOrders, hasInventory, loading, mfaPending, profileFailed,
       signInEmpresa, signInUsuario, signUp, signOut, refreshProfile, verifyMfaCode, cancelMfa,
     }}>
       {children}

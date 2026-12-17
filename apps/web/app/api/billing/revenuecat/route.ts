@@ -154,7 +154,7 @@ export async function POST(req: NextRequest) {
         }).eq('id', orgId)
         // Mismo criterio que Stripe: el mes del plan al contratar y en cada
         // renovación (lo que no se gasta se acumula).
-        if (event.type !== 'UNCANCELLATION') await topUp(PLANS[plan].docsPerMonth)
+        if (event.type !== 'UNCANCELLATION') await topUp(PLANS[plan].docs)
         break
       }
 

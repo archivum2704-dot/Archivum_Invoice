@@ -1,123 +1,157 @@
 /**
  * Archivum — Pricing constants (single source of truth)
  *
- * Planes base:
- *   free     →  0 €/mes  · 1 usuario                · 20  docs/mes (250/año  · 0,5 GB)
- *   starter  → 14,99 €/mes · 2 usuarios (admin+gestor) · 75  docs/mes (900/año  · 1,8 GB)
- *   business → 19,99 €/mes · 2 usuarios (admin+gestor) · 200 docs/mes (2.400/año · 4,8 GB)
- *   pro      → 24,99 €/mes · 2 usuarios (admin+gestor) · 450 docs/mes (5.400/año · 10,8 GB)
+ * Planes que se venden (landing del cliente, 17 dic 2026; no hay plan gratuito):
+ *   basico   →  7,99 €/mes · 1 usuario ·   60 clientes/proveedores ·   250 documentos
+ *   starter  → 14,99 €/mes · 2 usuarios ·  240 clientes/proveedores ·   900 documentos
+ *   business → 19,99 €/mes · 2 usuarios ·  600 clientes/proveedores · 2.400 documentos
+ *   pro      → 24,99 €/mes · 2 usuarios · 1.200 clientes/proveedores · 5.400 documentos
+ *
+ * Los documentos son capacidad acumulada: cuántos puede tener guardados la
+ * organización (más 250 por bono), no una cuota mensual ni anual. Borrar uno
+ * libera su hueco. «Registros» son las fichas de clientes y proveedores.
+ * Básico no incluye pedidos, albaranes ni inventario (orders/inventory).
  *
  * Add-ons:
- *   Bono 250 docs extra → 4,99 € (pago único, sin caducidad · max 0,5 GB)
+ *   Bono 250 docs extra → 4,99 € (pago único, sin caducidad)
  *   Usuario extra (miembro) → 4,99 €/mes
+ *
+ * Al registrarse: 30 días con acceso completo, sin tarjeta. Después, para
+ * seguir usando Archivum hay que contratar un plan (paymentRequired, más abajo).
+ *
+ * PLANS.free sigue existiendo solo como estado interno: es el plan en el que
+ * queda una organización cuya prueba terminó sin contratar (y el de las
+ * cuentas antiguas). No se muestra ni se vende.
+ *
+ * Los mismos números están en apps/mobile/lib/pricing.ts y en la función SQL
+ * org_plan_limits (migración 20261217_planes_basico.sql): cambiarlos juntos.
  *
  * Roles de usuario:
  *   admin  → acceso completo a todas las carpetas y documentos
  *   gestor → acceso de solo lectura/descarga a las carpetas que el admin autorice
  */
 
+const BASE_FEATURES = ["Facturación y archivo documental"] as const
+const FULL_FEATURES = ["Facturación y archivo documental", "Pedidos y albaranes", "Gestión de inventario"] as const
+
 export const PLANS = {
   free: {
     id: "free",
-    name: "Gratuito",
+    name: "Sin plan",
     price: 0,
     priceLabel: "0 €",
-    priceSuffix: "para siempre",
-    docsPerMonth: 20,
-    docsPerYear: 250,
-    storageGB: 0.5,
+    priceSuffix: "",
+    docs: 250,
+    records: 1,
     users: 1,
+    orders: false,
+    inventory: false,
     highlight: false,
     badge: null,
-    description: "Para empezar a ordenar tu documentación sin coste.",
+    description: "Sin plan contratado.",
+    features: [] as readonly string[],
+  },
+  basico: {
+    id: "basico",
+    name: "Básico",
+    price: 7.99,
+    priceLabel: "7,99 €",
+    priceSuffix: "/mes + IVA",
+    docs: 250,
+    records: 60,
+    users: 1,
+    orders: false,
+    inventory: false,
+    highlight: false,
+    badge: null,
+    description: "Para facturar y organizar tus documentos.",
     features: [
+      "60 registros activos de clientes y proveedores",
+      "250 documentos de capacidad acumulada",
       "1 usuario incluido",
-      "20 documentos/mes · 250/año (0,5 GB)",
-      "Facturas, albaranes, pedidos, recibos",
-      "Búsqueda avanzada y filtros",
-      "Exportación CSV y Excel",
-      "Flujo Pedido → Albarán → Factura",
-    ],
+      ...BASE_FEATURES,
+    ] as readonly string[],
   },
   starter: {
     id: "starter",
     name: "Starter",
     price: 14.99,
     priceLabel: "14,99 €",
-    priceSuffix: "/ mes + IVA",
-    docsPerMonth: 75,
-    docsPerYear: 900,
-    storageGB: 1.8,
+    priceSuffix: "/mes + IVA",
+    docs: 900,
+    records: 240,
     users: 2,
+    orders: true,
+    inventory: true,
     highlight: false,
     badge: null,
-    description: "Para autónomos y pequeños negocios que empiezan a crecer.",
+    description: "Para organizar también pedidos y stock.",
     features: [
-      "2 usuarios incluidos (admin + gestor)",
-      "75 documentos/mes · 900/año (1,8 GB)",
-      "Todo lo del plan Gratuito",
-      "Usuarios extra (miembro): 4,99 €/mes",
-      "Bono 250 docs adicionales: 4,99 €",
-      "Soporte por correo",
-    ],
+      "240 registros activos de clientes y proveedores",
+      "900 documentos de capacidad acumulada",
+      "2 usuarios incluidos",
+      ...FULL_FEATURES,
+    ] as readonly string[],
   },
   business: {
     id: "business",
     name: "Business",
     price: 19.99,
     priceLabel: "19,99 €",
-    priceSuffix: "/ mes + IVA",
-    docsPerMonth: 200,
-    docsPerYear: 2400,
-    storageGB: 4.8,
+    priceSuffix: "/mes + IVA",
+    docs: 2400,
+    records: 600,
     users: 2,
+    orders: true,
+    inventory: true,
     highlight: true,
-    badge: "MÁS POPULAR",
-    description: "Para pymes con volumen documental medio y varios gestores.",
+    badge: "Más capacidad",
+    description: "Para negocios con más clientes y documentos.",
     features: [
-      "2 usuarios incluidos (admin + gestor)",
-      "200 documentos/mes · 2.400/año (4,8 GB)",
-      "Todo lo del plan Starter",
-      "Usuarios extra (miembro): 4,99 €/mes",
-      "Bono 250 docs adicionales: 4,99 €",
-      "Soporte prioritario",
-    ],
+      "600 registros activos de clientes y proveedores",
+      "2.400 documentos de capacidad acumulada",
+      "2 usuarios incluidos",
+      ...FULL_FEATURES,
+    ] as readonly string[],
   },
   pro: {
     id: "pro",
     name: "Pro",
     price: 24.99,
     priceLabel: "24,99 €",
-    priceSuffix: "/ mes + IVA",
-    docsPerMonth: 450,
-    docsPerYear: 5400,
-    storageGB: 10.8,
+    priceSuffix: "/mes + IVA",
+    docs: 5400,
+    records: 1200,
     users: 2,
+    orders: true,
+    inventory: true,
     highlight: false,
     badge: null,
-    description: "Para pymes con alto volumen documental y máxima capacidad.",
+    description: "Para un mayor volumen de gestión.",
     features: [
-      "2 usuarios incluidos (admin + gestor)",
-      "450 documentos/mes · 5.400/año (10,8 GB)",
-      "Todo lo del plan Business",
-      "Usuarios extra (miembro): 4,99 €/mes",
-      "Bono 250 docs adicionales: 4,99 €",
-      "Soporte prioritario + gestor de cuenta",
-    ],
+      "1.200 registros activos de clientes y proveedores",
+      "5.400 documentos de capacidad acumulada",
+      "2 usuarios incluidos",
+      ...FULL_FEATURES,
+    ] as readonly string[],
   },
 } as const
 
 export type PlanId = keyof typeof PLANS
+
+/** Los planes que se muestran y se venden (landing, facturación). */
+export const PAID_PLANS = [PLANS.basico, PLANS.starter, PLANS.business, PLANS.pro] as const
 
 // ── Prueba gratuita ──────────────────────────────────────────────────────────
 
 /**
  * Días de prueba al contratar por primera vez, con tarjeta. El plan Pro da 30;
  * Stripe cobra solo al acabar, y si se cancela antes o el cobro falla la
- * suscripción termina y la organización vuelve a los límites del Gratuito
- * (resolveEntitlements, más abajo).
+ * suscripción termina y la organización queda bloqueada hasta que contrate
+ * (paymentRequired, al final de este fichero).
  */
 export const TRIAL_DAYS: Record<Exclude<PlanId, "free">, number> = {
+  basico: 7,
   starter: 7,
   business: 7,
   pro: 30,
@@ -137,44 +171,54 @@ export function isTrialAvailable(org: { stripe_subscription_id?: string | null; 
 export const ADDONS = {
   extraDocs: {
     label: "Bono 250 documentos extra",
-    sublabel: "Pago único · sin caducidad · máx. 0,5 GB",
+    sublabel: "Pago único · sin caducidad",
+    description: "Amplía la capacidad de tu archivo sin cambiar de plan. Los bonos comprados se conservan aunque cambies de plan.",
     price: 4.99,
     priceLabel: "4,99 € + IVA",
     docs: 250,
   },
   extraUser: {
     label: "Usuario adicional (miembro)",
-    sublabel: "Por usuario / mes · acceso controlado por el admin",
+    sublabel: "Suscripción mensual",
+    description: "Añade miembros a tu equipo y gestiona sus permisos desde la cuenta administradora.",
     price: 4.99,
     priceLabel: "4,99 €/mes + IVA",
   },
 } as const
 
-/** FAQ entries shown in pricing sections */
+/** FAQ entries shown in pricing sections (textos de la landing del cliente, 17 dic 2026) */
 export const PRICING_FAQ = [
   {
-    q: "¿Los documentos no usados del mes se pierden?",
-    a: "No. La cuota no consumida se acumula. Si tienes 75 docs/mes y solo subes 50, el próximo mes podrás subir 100.",
+    q: "¿Hay un plan gratuito?",
+    a: `No. Puedes probar Archivum durante ${TRIAL_DAYS.pro} días con acceso completo a la herramienta. Después de la prueba, necesitas contratar un plan de pago para seguir usándola.`,
   },
   {
-    q: "¿El bono de documentos extra caduca?",
-    a: "No. Los 250 documentos del bono no tienen fecha de caducidad. Se descuentan a medida que los vas usando.",
+    q: `¿Qué ocurre cuando terminan mis ${TRIAL_DAYS.pro} días de prueba?`,
+    a: "Si no contratas un plan, la cuenta queda en pausa hasta que lo hagas. No se borra nada: en cuanto contratas, recuperas todo lo que habías creado.",
   },
   {
-    q: "¿Qué puede hacer el usuario gestor?",
-    a: "El gestor solo puede ver y descargar documentos de las carpetas que el administrador le autorice expresamente. No puede subir, editar ni eliminar nada.",
+    q: "¿Los límites de documentos se renuevan cada mes o cada año?",
+    a: "No. Cada plan incluye una capacidad acumulada de documentos. Es el número máximo de documentos que puedes tener almacenados con la capacidad de tu plan, más los bonos que hayas comprado.",
   },
   {
-    q: "¿Puedo cancelar en cualquier momento?",
-    a: "Sí, sin permanencia ni penalización. Al cancelar tienes 15 días para descargar tus documentos antes de que la cuenta se elimine.",
+    q: "¿Qué sucede cuando alcanzo el límite de documentos?",
+    a: "Podrás seguir consultando y descargando tus documentos, pero no subir otros nuevos. Puedes pasar a un plan superior o, si prefieres mantener tu plan, comprar un bono de 250 documentos extra.",
   },
   {
-    q: "¿Cómo funciona la prueba gratuita?",
-    a: `Al registrarte tienes el plan Pro completo durante ${TRIAL_DAYS.pro} días, sin tarjeta. Si contratas un plan durante la prueba, no se cobra nada hasta que termine. Si no contratas, la cuenta pasa al plan Gratuito y conservas todo lo que hayas creado.`,
+    q: "¿Cómo funcionan los bonos de 250 documentos extra?",
+    a: `Cada bono cuesta ${ADDONS.extraDocs.priceLabel} en un único pago y añade capacidad para 250 documentos. No caduca y se conserva aunque cambies de plan.`,
   },
   {
-    q: "¿El plan Gratuito caduca?",
-    a: "No. El plan gratuito es para siempre. No te pediremos tarjeta para seguir usándolo.",
+    q: "¿Qué significa «registros activos» de clientes y proveedores?",
+    a: "Es el número de fichas de clientes y proveedores que puedes mantener activas en Archivum. No es un límite de altas por mes ni por año.",
+  },
+  {
+    q: "¿Puedo añadir usuarios a mi equipo?",
+    a: `Sí. Puedes contratar usuarios adicionales por ${ADDONS.extraUser.priceLabel} por usuario. El administrador controla los accesos y permisos de los miembros.`,
+  },
+  {
+    q: "¿Puedo cancelar mi suscripción cuando quiera?",
+    a: "Sí. Puedes cancelar sin penalización. Al finalizar el periodo de suscripción vigente, tendrás 15 días para descargar toda la información archivada. Transcurrido ese plazo, la descarga dejará de estar disponible.",
   },
 ] as const
 
@@ -200,6 +244,9 @@ export type BillingRow = {
 
 export type Entitlements = {
   planId: PlanId
+  /** Pedidos, albaranes e inventario (no en Básico). */
+  hasOrders: boolean
+  hasInventory: boolean
   /** The plan is in force (paid and current, or granted by an admin). */
   isActive: boolean
   maxUsers: number
@@ -212,9 +259,6 @@ export const UNLIMITED = 999_999
 
 /** Statuses that mean the plan is in force right now. */
 const ACTIVE_STATUSES = ['active', 'trialing']
-
-/** Clients (companies) allowed on a paid plan before add-ons. */
-const PAID_BASE_COMPANIES = 20
 
 /**
  * The single definition of what an organization is entitled to.
@@ -248,7 +292,7 @@ export function resolveEntitlements(
     planId !== 'free' && ACTIVE_STATUSES.includes(org?.subscription_status ?? '') && !trialOver
 
   if (opts.isPlatformAdmin) {
-    return { planId, isActive: true, maxUsers: UNLIMITED, maxDocs: UNLIMITED, maxCompanies: UNLIMITED }
+    return { planId, isActive: true, hasOrders: true, hasInventory: true, maxUsers: UNLIMITED, maxDocs: UNLIMITED, maxCompanies: UNLIMITED }
   }
 
   const plan = PLANS[planId] ?? PLANS.free
@@ -262,17 +306,58 @@ export function resolveEntitlements(
     return {
       planId,
       isActive: false,
+      hasOrders: plan.orders,
+      hasInventory: plan.inventory,
       maxUsers: PLANS.free.users,
-      maxDocs: PLANS.free.docsPerYear,
-      maxCompanies: 1,
+      maxDocs: PLANS.free.docs,
+      maxCompanies: PLANS.free.records,
     }
   }
 
   return {
     planId,
     isActive: true,
+    hasOrders: plan.orders,
+    hasInventory: plan.inventory,
     maxUsers: plan.users + extraUsers,
-    maxDocs: plan.docsPerYear + extraDocs * ADDONS.extraDocs.docs,
-    maxCompanies: PAID_BASE_COMPANIES + extraCompanies,
+    maxDocs: plan.docs + extraDocs * ADDONS.extraDocs.docs,
+    maxCompanies: plan.records + extraCompanies,
   }
+}
+
+// ── Prueba terminada: hay que pagar ──────────────────────────────────────────
+
+export type PaymentGateRow = {
+  subscription_plan: string | null
+  subscription_status: string | null
+  trial_ends_at?: string | null
+  stripe_subscription_id?: string | null
+}
+
+/**
+ * Si la organización tiene que contratar un plan para seguir usando la app.
+ *
+ * Decisión del 17 de diciembre de 2026: no hay plan gratuito. Quien se
+ * registra tiene 30 días de Pro y, al acabar, o contrata o la cuenta queda
+ * bloqueada (sin borrar nada) hasta que lo haga. Es así cuando:
+ *   - la organización está en el plan 'free' (el cron mark-overdue la deja
+ *     ahí al acabar la prueba; también las cuentas antiguas), o
+ *   - la prueba del registro ya ha vencido y el cron aún no ha pasado.
+ *
+ * No cubre las suscripciones canceladas o impagadas: esas siguen su propio
+ * camino (aviso, solo lectura y borrado a los 15 días, en (protected)/layout).
+ * Los administradores de la plataforma nunca quedan bloqueados.
+ */
+export function paymentRequired(
+  org: PaymentGateRow | null | undefined,
+  opts: { isPlatformAdmin?: boolean } = {},
+): boolean {
+  if (!org || opts.isPlatformAdmin) return false
+  const plan = org.subscription_plan ?? 'free'
+  if (plan === 'free') return true
+  const signupTrialOver =
+    org.subscription_status === 'trialing' &&
+    !org.stripe_subscription_id &&
+    !!org.trial_ends_at && new Date(org.trial_ends_at).getTime() < Date.now()
+  return signupTrialOver
 }

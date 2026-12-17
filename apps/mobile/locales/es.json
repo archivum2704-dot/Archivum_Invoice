@@ -309,7 +309,7 @@
   },
   "empresas": {
     "title": "Clientes",
-    "companiesCount": "{{current}} / {{max}} clientes",
+    "companiesCount": "{{current}} / {{max}} clientes y proveedores activos",
     "searchPlaceholder": "Buscar cliente, CIF...",
     "noResults": "Sin resultados",
     "noCompanies": "Sin clientes",
@@ -333,11 +333,11 @@
     "saveChanges": "Guardar cambios",
     "deleteTitle": "Eliminar cliente",
     "deleteConfirm": "¿Estás seguro de que quieres eliminar \"{{name}}\"? Sus documentos quedarán sin cliente asignado.",
-    "limitTitle": "Límite de clientes alcanzado",
-    "limitDesc": "Tu plan actual permite hasta {{max}} cliente(s). Los planes Starter, Business y Pro incluyen {{paidClients}} clientes.",
-    "limitBullet1": "Plan Gratuito: 1 cliente",
-    "limitBullet2": "Starter, Business y Pro: {{paidClients}} clientes",
-    "limitBullet3": "Planes de pago desde {{starterPrice}} €/mes + IVA",
+    "limitTitle": "Límite de clientes y proveedores alcanzado",
+    "limitDesc": "Tu plan actual permite hasta {{max}} clientes y proveedores activos. Los planes incluyen de {{minClients}} a {{maxClients}}.",
+    "limitBullet1": "30 días de prueba al registrarte",
+    "limitBullet2": "De {{minClients}} (Básico) a {{maxClients}} (Pro) clientes y proveedores",
+    "limitBullet3": "Planes desde {{basicoPrice}} €/mes + IVA",
     "paymentMethod": "Forma de pago",
     "paymentDueDays": "Vencimiento (días)",
     "paymentDueDaysHint": "Días desde la fecha de la factura. Se usa para proponer el vencimiento al facturar.",
@@ -360,7 +360,7 @@
   },
   "proveedores": {
     "title": "Proveedores",
-    "companiesCount": "{{current}} / {{max}} clientes",
+    "companiesCount": "{{current}} / {{max}} clientes y proveedores activos",
     "searchPlaceholder": "Buscar proveedor, CIF...",
     "noResults": "Sin resultados",
     "noCompanies": "Sin proveedores",
@@ -384,11 +384,11 @@
     "saveChanges": "Guardar cambios",
     "deleteTitle": "Eliminar proveedor",
     "deleteConfirm": "¿Estás seguro de que quieres eliminar \"{{name}}\"? Sus facturas de compra quedarán sin proveedor asignado.",
-    "limitTitle": "Límite de clientes alcanzado",
-    "limitDesc": "Tu plan actual permite hasta {{max}} cliente(s). Los planes Starter, Business y Pro incluyen {{paidClients}} clientes.",
-    "limitBullet1": "Plan Gratuito: 1 cliente",
-    "limitBullet2": "Starter, Business y Pro: {{paidClients}} clientes",
-    "limitBullet3": "Planes de pago desde {{starterPrice}} €/mes + IVA",
+    "limitTitle": "Límite de clientes y proveedores alcanzado",
+    "limitDesc": "Tu plan actual permite hasta {{max}} clientes y proveedores activos. Los planes incluyen de {{minClients}} a {{maxClients}}.",
+    "limitBullet1": "30 días de prueba al registrarte",
+    "limitBullet2": "De {{minClients}} (Básico) a {{maxClients}} (Pro) clientes y proveedores",
+    "limitBullet3": "Planes desde {{basicoPrice}} €/mes + IVA",
     "paymentMethod": "Forma de pago",
     "paymentDueDays": "Vencimiento (días)",
     "paymentDueDaysHint": "Días desde la fecha de la factura. Se usa para proponer el vencimiento al registrar una compra.",
@@ -463,12 +463,12 @@
       "emailSent": "Credenciales enviadas a {{email}}.",
       "emailNotSent": "No se pudo enviar el correo. Cópialas y pásaselas tú, o no podrá entrar."
     },
-    "limitFree": "Límite del plan gratuito",
+    "limitFree": "Límite de usuarios alcanzado",
     "limitReached": "Límite de usuarios alcanzado",
-    "limitDescFree": "El plan gratuito incluye 1 usuario. Los planes de pago incluyen {{paidUsers}} y admiten usuarios extra.",
+    "limitDescFree": "Tu cuenta no tiene un plan activo. Los planes incluyen {{paidUsers}} usuarios y admiten usuarios extra.",
     "limitDescPaidNoPrice": "Has llegado a {{max}} usuarios, el máximo de tu plan actual.",
     "limitDescPaid": "Has llegado a {{max}} usuarios. Añade usuarios extra por {{userPrice}} €/usuario/mes + IVA.",
-    "limitBullet1": "Plan Gratuito: 1 usuario",
+    "limitBullet1": "30 días de prueba al registrarte",
     "limitBullet2": "Starter, Business y Pro: {{paidUsers}} usuarios incluidos",
     "limitBullet3": "+{{userPrice}} €/mes + IVA por usuario adicional"
   },
@@ -506,7 +506,7 @@
     "viewLibrary": "Ver biblioteca",
     "uploadAnother": "Subir otro",
     "quotaExpired": "Tu suscripción ha vencido. Renuévala para poder subir documentos.",
-    "quotaReached": "Has alcanzado el límite de documentos de tu plan. La cuota se renueva el próximo mes o puedes contratar documentos adicionales.",
+    "quotaReached": "Has alcanzado la capacidad de documentos de tu plan. Puedes pasar a un plan superior o comprar un bono de 250 documentos.",
     "quotaEmpty": "Cuota agotada",
     "goBack": "Volver",
     "errorCamera": "No se pudo acceder a la cámara o galería.",
@@ -553,16 +553,16 @@
       "companies": {
         "title": "Organiza por cliente",
         "description": "Da de alta tus clientes y proveedores y agrupa sus documentos.",
-        "b1": "Plan Gratuito: 1 cliente",
-        "b2": "Planes de pago: {{paidClients}} clientes",
-        "b3": "Los proveedores no cuentan para el límite"
+        "b1": "30 días de prueba con todo incluido",
+        "b2": "Planes: de {{minClients}} a {{maxClients}} clientes y proveedores",
+        "b3": "Clientes y proveedores cuentan igual"
       },
       "team": {
         "title": "Trabaja en equipo",
         "description": "Invita a tu equipo con roles y permisos personalizados por empresa.",
         "b1": "Roles: Administrador, Colaborador, Visor",
         "b2": "Acceso granular por empresa o carpeta",
-        "b3": "Gratuito: 1 usuario · De pago: {{paidUsers}} + extras"
+        "b3": "Cada plan: {{paidUsers}} usuarios + extras"
       },
       "search": {
         "title": "Encuentra todo al instante",
@@ -577,7 +577,7 @@
     "tipLabel": "CONSEJO",
     "empresasCreateFirst": {
       "title": "Crea tu primer cliente",
-      "description": "Agrupa tus documentos por cliente o departamento. El plan gratuito incluye 1 cliente."
+      "description": "Agrupa tus documentos por cliente o departamento."
     },
     "equipoInviteFirst": {
       "title": "Invita a tu equipo",
@@ -625,9 +625,9 @@
       "companies": "Empresas",
       "docsAvailable": "Documentos disponibles",
       "remaining": "{{count}} restantes",
-      "baseMonthly": "Base: {{count}}/mes · acumulativos",
+      "baseMonthly": "Capacidad del plan: {{count}} documentos",
       "bonusDocs": " · +{{count}} bono",
-      "freeForever": "Gratuito · para siempre",
+      "freeForever": "Sin plan contratado",
       "manage": "Gestionar plan y facturación",
       "statuses": {
         "active": "Activa",
@@ -784,6 +784,7 @@
     "deniedTitle": "No tienes permisos para ver esta pestaña",
     "deniedRole": "Tu rol en esta organización no incluye el acceso a esta sección. Si necesitas entrar, pídele a un administrador que ajuste tus permisos.",
     "deniedNoCompanies": "Todavía no tienes ningún cliente asignado con permiso para subir documentos. Pídele a un administrador que te asigne al menos uno.",
+    "deniedPlan": "Tu plan Básico incluye facturación y archivo documental. Los pedidos, los albaranes y el inventario están en los planes Starter, Business y Pro.",
     "backToDashboard": "Volver al inicio"
   },
   "delivery": {
@@ -880,5 +881,50 @@
       "retry": "Reintentar",
       "signOut": "Cerrar sesión"
     }
+  },
+  "biometric": {
+    "method": {
+      "faceId": "Face ID",
+      "touchId": "Touch ID",
+      "face": "tu cara",
+      "fingerprint": "tu huella",
+      "generic": "tu huella o tu cara"
+    },
+    "prompt": "Desbloquear Archivum",
+    "setting": {
+      "label": "Desbloquear con {{method}}",
+      "hint": "Se pide al abrir la app y al volver tras 5 minutos fuera.",
+      "confirm": "Confirma para activarlo",
+      "failed": "No se pudo comprobar. No se ha activado."
+    },
+    "lock": {
+      "title": "Archivum está bloqueada",
+      "body": "Usa {{method}} para ver tus documentos.",
+      "unlock": "Desbloquear con {{method}}",
+      "usePassword": "Entrar con tu contraseña",
+      "failed": "No se ha reconocido. Inténtalo otra vez o entra con tu contraseña.",
+      "unavailable": "Este móvil ya no tiene huella ni cara configuradas. Entra con tu contraseña."
+    }
+  },
+  "trialEnded": {
+    "title": "Tu prueba gratuita ha terminado",
+    "bodyAdmin": "Para seguir usando Archivum hay que contratar un plan. Contrátalo desde la versión web de Archivum, en un navegador, con tu misma cuenta.",
+    "bodyMember": "Para seguir usando Archivum, el propietario o un administrador de tu organización tiene que contratar un plan.",
+    "bodyIos": "Tu cuenta no tiene ahora mismo un plan activo, así que no puedes seguir usando Archivum.",
+    "nothingDeleted": "No se ha borrado nada: en cuanto la cuenta tenga un plan, recuperas todo lo que habías creado.",
+    "check": "Ya tengo un plan, comprobar",
+    "signOut": "Cerrar sesión",
+    "deleteAccount": "Eliminar mi cuenta"
+  },
+  "update": {
+    "storeTitle": "Hay una nueva versión de Archivum",
+    "storeBody": "La versión {{version}} ya está disponible. Actualiza para tener las últimas mejoras y correcciones.",
+    "storeBodyForced": "Para seguir usando Archivum tienes que instalar la versión {{version}}.",
+    "openPlayStore": "Actualizar en Google Play",
+    "openAppStore": "Actualizar en la App Store",
+    "notNow": "Ahora no",
+    "otaReady": "Hay una actualización lista.",
+    "restart": "Reiniciar",
+    "later": "Luego"
   }
 }

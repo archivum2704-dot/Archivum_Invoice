@@ -1167,7 +1167,7 @@
     "gotIt": "Got it",
     "empresasCreateFirst": {
       "title": "Create your first client",
-      "description": "Group documents by client or department. The free plan includes 1 client."
+      "description": "Group documents by client or department. Each plan includes 20 clients."
     },
     "usersInviteFirst": {
       "title": "Invite your team",
@@ -1225,6 +1225,8 @@
     "deniedTitle": "You don't have permission to view this tab",
     "deniedRole": "Your role in this organization does not include access to this section. If you need it, ask an administrator to adjust your permissions.",
     "deniedNoCompanies": "You have no assigned client with upload permission yet. Ask an administrator to assign you at least one.",
+    "deniedPlan": "Your Básico plan includes invoicing and document archive. Orders, delivery notes and inventory are in the Starter, Business and Pro plans.",
+    "seePlans": "See plans",
     "backToDashboard": "Back to dashboard"
   },
   "email": {

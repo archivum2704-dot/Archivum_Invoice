@@ -11,6 +11,7 @@ import {
   Bell, LogOut, ChevronRight, CreditCard, FileText,
   CheckCircle, AlertTriangle, XCircle, Clock, HelpCircle, Info,
   ShieldCheck, Pencil, X, ImageOff, Upload, Trash2, FileCheck2, UserX,
+  Fingerprint, ScanFace,
 } from "lucide-react-native";
 import * as Clipboard from "expo-clipboard";
 import Constants from "expo-constants";
@@ -30,10 +31,13 @@ import { useShadows } from "@/lib/shadows";
 import { BillingNotice } from "@/components/BillingNotice";
 import { HIDE_PURCHASE_HINTS } from "@/lib/store-rules";
 import { APP_URL } from "@/lib/config";
-import { ADDONS, PLANS, type PlanId } from "@/lib/pricing";
+import { ADDONS, PLANS, resolveEntitlements, type PlanId } from "@/lib/pricing";
 import { parseApiResponse } from "@/lib/api";
 import { KeyboardModal } from "@/components/KeyboardModal";
 import { DeleteAccountModal } from "@/components/DeleteAccountModal";
+import {
+  authenticate, getBiometricSupport, isBiometricLockEnabled, setBiometricLock, type BiometricSupport,
+} from "@/lib/biometric";
 import { Button, Card, Badge, Input, type BadgeTone } from "@/components/ui";
 
 function SectionLabel({ children, C }: { children: string; C: Colors }) {
@@ -523,10 +527,51 @@ export default function AjustesScreen() {
     try { await AsyncStorage.setItem("@archivum/notifications", String(val)); } catch {}
   };
 
+  // Biometric unlock: only offered when the phone has it set up (and the
+  // build carries the native module, 1.0.2 onwards).
+  const userId = session?.user?.id ?? null;
+  const [bioSupport, setBioSupport] = useState<BiometricSupport | null>(null);
+  const [bioOn,      setBioOn]      = useState(false);
+  const [bioBusy,    setBioBusy]    = useState(false);
+  useEffect(() => {
+    if (!userId) return;
+    let alive = true;
+    void (async () => {
+      const [support, on] = await Promise.all([getBiometricSupport(), isBiometricLockEnabled(userId)]);
+      if (!alive) return;
+      setBioSupport(support);
+      setBioOn(on);
+    })();
+    return () => { alive = false; };
+  }, [userId]);
+
+  const toggleBiometric = async (val: boolean) => {
+    if (!userId || bioBusy) return;
+    setBioBusy(true);
+    try {
+      if (val) {
+        // Prove it works before relying on it, so nobody locks themselves out.
+        const res = await authenticate(t("biometric.setting.confirm"), t("common.cancel"));
+        if (res !== "ok") {
+          if (res !== "cancelled") Alert.alert(t("common.error"), t("biometric.setting.failed"));
+          return;
+        }
+      }
+      await setBiometricLock(userId, val);
+      setBioOn(val);
+    } catch {
+      Alert.alert(t("common.error"), t("biometric.setting.failed"));
+    } finally {
+      setBioBusy(false);
+    }
+  };
+  const bioMethod = t(`biometric.method.${bioSupport?.kind ?? "generic"}`);
+  const BioIcon = bioSupport?.kind === "faceId" || bioSupport?.kind === "face" ? ScanFace : Fingerprint;
+
   useEffect(() => {
     if (!org?.id) return;
     (async () => {
-      const [{ data: orgData }, { count: memberCount }, { count: companyCount }] = await Promise.all([
+      const [{ data: orgData }, { count: memberCount }, { count: companyCount }, { count: docCount }] = await Promise.all([
         supabase.from("organizations")
           .select("subscription_plan,subscription_status,extra_users_quantity,extra_docs_quantity,extra_companies_quantity,doc_quota_pool,document_count")
           .eq("id", org.id)
@@ -536,6 +581,11 @@ export default function AjustesScreen() {
           .eq("organization_id", org.id),
         supabase.from("companies")
           .select("*", { count: "exact", head: true })
+          .eq("organization_id", org.id)
+          .eq("is_active", true),
+        // Capacidad acumulada (17 dic 2026): documentos guardados.
+        supabase.from("documents")
+          .select("*", { count: "exact", head: true })
           .eq("organization_id", org.id),
       ]);
       if (orgData) {
@@ -544,6 +594,7 @@ export default function AjustesScreen() {
           subscription_plan: (orgData.subscription_plan ?? "free") as PlanId,
           member_count: memberCount ?? 0,
           company_count: companyCount ?? 0,
+          document_count: docCount ?? orgData.document_count ?? 0,
         });
       }
     })();
@@ -695,11 +746,13 @@ export default function AjustesScreen() {
 
             {/* Usage: documents */}
             {plan && (() => {
-              const planData = PLANS[plan.subscription_plan];
-              const baseMonthly = planData.docsPerMonth;
+              // Capacidad acumulada: documentos guardados frente al máximo del
+              // plan más los bonos (el mismo cálculo que la base de datos).
+              const planData = PLANS[plan.subscription_plan] ?? PLANS.free;
+              const capacity = resolveEntitlements(plan).maxDocs;
               const bonusDocs = plan.extra_docs_quantity * ADDONS.extraDocs.docs;
-              const totalPool = plan.doc_quota_pool;
-              const usedApprox = Math.max(0, baseMonthly + bonusDocs - totalPool);
+              const used = plan.document_count;
+              const left = Math.max(0, capacity - used);
               return (
                 <View style={{ padding: spacing.md + 2, borderBottomWidth: 1, borderBottomColor: C.border }}>
                   <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
@@ -708,12 +761,12 @@ export default function AjustesScreen() {
                       <Text style={{ fontFamily: fonts.regular, fontSize: 13, color: C.muted }}>{t("ajustes.plan.docsAvailable")}</Text>
                     </View>
                     <Text style={{ fontFamily: fonts.semibold, fontSize: 13, color: C.text }}>
-                      {t("ajustes.plan.remaining", { count: totalPool.toLocaleString() })}
+                      {t("ajustes.plan.remaining", { count: left.toLocaleString() })}
                     </Text>
                   </View>
-                  <UsageBar C={C} value={usedApprox} max={baseMonthly + bonusDocs} />
+                  <UsageBar C={C} value={used} max={capacity} />
                   <Text style={{ fontFamily: fonts.regular, fontSize: 11, color: C.muted, marginTop: spacing.xs }}>
-                    {t("ajustes.plan.baseMonthly", { count: baseMonthly })}{bonusDocs > 0 ? t("ajustes.plan.bonusDocs", { count: bonusDocs }) : ""}
+                    {t("ajustes.plan.baseMonthly", { count: planData.docs })}{bonusDocs > 0 ? t("ajustes.plan.bonusDocs", { count: bonusDocs }) : ""}
                   </Text>
                 </View>
               );
@@ -808,7 +861,10 @@ export default function AjustesScreen() {
               </View>
             </View>
 
-            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: spacing.md + 2 }}>
+            <View style={{
+              flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: spacing.md + 2,
+              borderBottomWidth: bioSupport?.available ? 1 : 0, borderBottomColor: C.border,
+            }}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm - 2 }}>
                 <Bell size={15} color={C.muted} strokeWidth={1.75} />
                 <Text style={{ fontFamily: fonts.medium, fontSize: 13, color: C.text }}>{t("ajustes.preferences.notifications")}</Text>
@@ -820,6 +876,25 @@ export default function AjustesScreen() {
                 thumbColor="#FFFFFF"
               />
             </View>
+
+            {bioSupport?.available && (
+              <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: spacing.md + 2, gap: spacing.md }}>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm - 2 }}>
+                    <BioIcon size={15} color={C.muted} strokeWidth={1.75} />
+                    <Text style={{ fontFamily: fonts.medium, fontSize: 13, color: C.text }}>{t("biometric.setting.label", { method: bioMethod })}</Text>
+                  </View>
+                  <Text style={{ fontFamily: fonts.regular, fontSize: 12, color: C.muted, lineHeight: 16 }}>{t("biometric.setting.hint")}</Text>
+                </View>
+                <Switch
+                  value={bioOn}
+                  disabled={bioBusy}
+                  onValueChange={(v) => { void toggleBiometric(v); }}
+                  trackColor={{ false: C.border, true: C.blue }}
+                  thumbColor="#FFFFFF"
+                />
+              </View>
+            )}
           </Card>
         </View>
 

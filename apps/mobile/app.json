@@ -2,7 +2,7 @@
   "expo": {
     "name": "Archivum",
     "slug": "archivum",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "runtimeVersion": {
       "policy": "appVersion"
     },
@@ -44,6 +44,12 @@
       "expo-font",
       "expo-localization",
       "expo-secure-store",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Archivum usa Face ID para desbloquear la app y proteger tus documentos."
+        }
+      ],
       "expo-sharing",
       [
         "expo-image-picker",

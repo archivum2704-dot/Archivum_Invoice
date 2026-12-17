@@ -268,10 +268,10 @@ export function SubirView() {
       let fileSize: number | null = null
       let fileType: string | null = null
 
-      // 0a. Check document quota pool
+      // 0a. Check the subscription and the document capacity
       const { data: orgBilling } = await supabase
         .from("organizations")
-        .select("doc_quota_pool, subscription_status, current_period_end, storage_limit_bytes, storage_used_bytes")
+        .select("subscription_status, current_period_end, storage_limit_bytes, storage_used_bytes")
         .eq("id", currentOrg.id)
         .single()
 
@@ -287,10 +287,14 @@ export function SubirView() {
           throw new Error("Tu suscripción ha vencido. Renueva para poder subir documentos.")
         }
 
-        // Quota exhausted?
-        if ((orgBilling.doc_quota_pool ?? 0) <= 0) {
+        // Capacidad acumulada del plan (17 dic 2026): documentos guardados
+        // frente al máximo del plan más los bonos. Si el estado no llega, decide
+        // la base de datos (enforce_doc_quota).
+        const statusRes = await fetch(`/api/billing/status?orgId=${currentOrg.id}`).catch(() => null)
+        const status = statusRes?.ok ? await statusRes.json() as { documentCount?: number; maxDocs?: number } : null
+        if (status?.maxDocs != null && (status.documentCount ?? 0) >= status.maxDocs) {
           throw new Error(
-            "Has alcanzado el límite de documentos de tu plan. Espera a que se renueve tu cuota mensual o contrata documentos adicionales."
+            "Has alcanzado la capacidad de documentos de tu plan. Puedes pasar a un plan superior o comprar un bono de 250 documentos."
           )
         }
 
