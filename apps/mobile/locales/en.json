@@ -903,7 +903,11 @@
       "label": "Unlock with {{method}}",
       "hint": "Asked when the app opens and after 5 minutes away.",
       "confirm": "Confirm to turn it on",
-      "failed": "Could not verify. It was not turned on."
+      "failed": "Could not verify. It was not turned on.",
+      "needsSetup": {
+        "android": "Register a fingerprint or your face in the phone's settings to turn this on.",
+        "ios": "Set up Face ID or Touch ID in the iPhone's Settings to turn this on."
+      }
     },
     "lock": {
       "title": "Archivum is locked",
