@@ -35,6 +35,8 @@ import { ADDONS, PLANS, bonusDocsUsage, resolveEntitlements, type PlanId } from 
 import { parseApiResponse } from "@/lib/api";
 import { KeyboardModal } from "@/components/KeyboardModal";
 import { DeleteAccountModal } from "@/components/DeleteAccountModal";
+import { useStoreBilling, useStorePurchasesAvailable } from "@/components/StorePlans";
+import { openPlaySubscriptions } from "@/lib/purchases";
 import {
   authenticate, getBiometricSupport, isBiometricLockEnabled, setBiometricLock, type BiometricSupport,
 } from "@/lib/biometric";
@@ -511,6 +513,11 @@ export default function AjustesScreen() {
   const [orgEditOpen,   setOrgEditOpen]   = useState(false);
   const [certModalOpen, setCertModalOpen] = useState(false);
   const [deleteOpen,    setDeleteOpen]    = useState(false);
+  // Compras de Google Play: si esta build puede vender y si la organización
+  // ya paga con Google Play (entonces se cancela allí, no con Stripe).
+  const storeAvailable = useStorePurchasesAvailable(org?.id ?? null);
+  const storeBilling   = useStoreBilling(org?.id ?? null);
+  const paysWithPlay   = storeBilling?.billing_store === "play_store";
 
   // Load notifications preference
   useEffect(() => {
@@ -851,7 +858,20 @@ export default function AjustesScreen() {
               </View>
             )}
 
-            <BillingNotice style={{ margin: spacing.md + 2 }} />
+            {storeAvailable && isAdmin ? (
+              <TouchableOpacity
+                onPress={() => router.push("/(app)/planes")}
+                style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: spacing.md + 2, borderTopWidth: 1, borderTopColor: C.border }}
+              >
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontFamily: fonts.semibold, fontSize: 14, color: C.blue }}>{t("storePlans.title")}</Text>
+                  <Text style={{ fontFamily: fonts.regular, fontSize: 12, color: C.muted, marginTop: 2 }}>{t("storePlans.settingsHint")}</Text>
+                </View>
+                <ChevronRight size={16} color={C.blue} strokeWidth={1.75} />
+              </TouchableOpacity>
+            ) : (
+              <BillingNotice style={{ margin: spacing.md + 2 }} />
+            )}
           </Card>
         </View>
 
@@ -1012,6 +1032,11 @@ export default function AjustesScreen() {
           <Card padded={false}>
             <TouchableOpacity
               onPress={() => {
+                // Una suscripción de Google Play solo se cancela en Google Play.
+                if (paysWithPlay) {
+                  void openPlaySubscriptions(storeBilling?.store_product_id);
+                  return;
+                }
                 Alert.alert(
                   t("ajustes.cancelSub.title"),
                   t("ajustes.cancelSub.warning"),
@@ -1046,7 +1071,7 @@ export default function AjustesScreen() {
                 <View style={{ flex: 1 }}>
                   <Text style={{ fontFamily: fonts.semibold, fontSize: 14, color: C.red }}>{t("ajustes.cancelSub.title")}</Text>
                   <Text style={{ fontFamily: fonts.regular, fontSize: 12, color: C.muted, marginTop: 2 }}>
-                    {t("ajustes.cancelSub.subtitle")}
+                    {paysWithPlay ? t("storePlans.cancelInPlay") : t("ajustes.cancelSub.subtitle")}
                   </Text>
                 </View>
                 <ChevronRight size={16} color={C.red} strokeWidth={1.75} />
