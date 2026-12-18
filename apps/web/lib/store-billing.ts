@@ -5,14 +5,15 @@ import type { PlanId } from '@/lib/pricing'
  *
  * Los mismos ID se crean en App Store Connect, en Play Console y en
  * RevenueCat; si se cambia uno aquí hay que cambiarlo allí, y al revés.
- * Decisión del 25 de noviembre de 2026: en la app se venden los tres planes
+ * Decisión del 25 de noviembre de 2026: en la app se venden los planes
  * (mismo precio final que la web, IVA incluido) y el bono de documentos. Los
- * usuarios extra solo se contratan en la web.
+ * usuarios extra solo se contratan en la web. Básico se añadió el 18 de
+ * diciembre de 2026, con el plan nuevo de la landing.
  *
- * Copia en apps/mobile/lib/store-billing.ts (cuando exista la pantalla de
- * compras del móvil).
+ * Copia en apps/mobile/lib/store-billing.ts: si cambia uno, cambiar el otro.
  */
 export const STORE_PLAN_PRODUCTS: Record<string, Exclude<PlanId, 'free'>> = {
+  'archivum.basico.mensual':   'basico',
   'archivum.starter.mensual':  'starter',
   'archivum.business.mensual': 'business',
   'archivum.pro.mensual':      'pro',

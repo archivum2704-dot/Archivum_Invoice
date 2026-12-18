@@ -921,6 +921,7 @@
   "trialEnded": {
     "title": "Your free trial has ended",
     "bodyAdmin": "To keep using Archivum you need a plan. Subscribe from the Archivum web app in a browser, with this same account.",
+    "bodyStore": "Choose a plan to keep using Archivum. It's paid with your Google Play account.",
     "bodyMember": "To keep using Archivum, the owner or an administrator of your organization needs to subscribe to a plan.",
     "bodyIos": "Your account doesn't have an active plan right now, so you can't keep using Archivum.",
     "nothingDeleted": "Nothing has been deleted: as soon as the account has a plan, you'll get back everything you created.",
@@ -938,5 +939,35 @@
     "otaReady": "An update is ready.",
     "restart": "Restart",
     "later": "Later"
+  },
+  "storePlans": {
+    "title": "Plans and add-ons",
+    "settingsHint": "Subscribe, change plan or buy extra documents with Google Play",
+    "perMonth": "{{price}}/month",
+    "features_one": "{{docs}} documents · {{records}} clients and suppliers · {{count}} user",
+    "features_other": "{{docs}} documents · {{records}} clients and suppliers · {{count}} users",
+    "noOrders": " · no orders, delivery notes or inventory",
+    "current": "Your current plan",
+    "subscribe": "Subscribe",
+    "switch": "Switch to this plan",
+    "packTitle": "250-document pack",
+    "packBody": "One-time payment. The documents are added to your capacity and never expire.",
+    "buyPack": "Buy pack",
+    "legal": "Payment is charged to your Google Play account. The subscription renews every month until you cancel it in Google Play.",
+    "restore": "Restore purchases",
+    "restoring": "Restoring…",
+    "manage": "Manage in Google Play",
+    "adminsOnly": "Only the owner or an administrator of the organization can subscribe or change the plan.",
+    "paysOutside": "Your subscription wasn't bought in Google Play, so it can't be changed here.",
+    "doneTitle": "Plan activated",
+    "doneBody": "You now have the {{plan}} plan. Thanks for choosing Archivum.",
+    "packDoneTitle": "Pack added",
+    "packDoneBody": "The 250 documents are now in your account.",
+    "pendingTitle": "Purchase received",
+    "pendingBody": "Google Play confirmed the payment. Your account will update in a few minutes; if it doesn't, reopen the app.",
+    "restoredTitle": "Purchases restored",
+    "restoredBody": "We checked the purchases of this Google Play account again.",
+    "error": "The purchase couldn't be completed. {{detail}}",
+    "cancelInPlay": "Your subscription is from Google Play: cancel it there."
   }
 }

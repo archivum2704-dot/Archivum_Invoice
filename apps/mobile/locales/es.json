@@ -921,6 +921,7 @@
   "trialEnded": {
     "title": "Tu prueba gratuita ha terminado",
     "bodyAdmin": "Para seguir usando Archivum hay que contratar un plan. Contrátalo desde la versión web de Archivum, en un navegador, con tu misma cuenta.",
+    "bodyStore": "Elige un plan para seguir usando Archivum. Se paga con tu cuenta de Google Play.",
     "bodyMember": "Para seguir usando Archivum, el propietario o un administrador de tu organización tiene que contratar un plan.",
     "bodyIos": "Tu cuenta no tiene ahora mismo un plan activo, así que no puedes seguir usando Archivum.",
     "nothingDeleted": "No se ha borrado nada: en cuanto la cuenta tenga un plan, recuperas todo lo que habías creado.",
@@ -938,5 +939,35 @@
     "otaReady": "Hay una actualización lista.",
     "restart": "Reiniciar",
     "later": "Luego"
+  },
+  "storePlans": {
+    "title": "Planes y bonos",
+    "settingsHint": "Contrata o cambia de plan, o compra documentos extra, con Google Play",
+    "perMonth": "{{price}}/mes",
+    "features_one": "{{docs}} documentos · {{records}} clientes y proveedores · {{count}} usuario",
+    "features_other": "{{docs}} documentos · {{records}} clientes y proveedores · {{count}} usuarios",
+    "noOrders": " · sin pedidos, albaranes ni inventario",
+    "current": "Tu plan actual",
+    "subscribe": "Contratar",
+    "switch": "Cambiar a este plan",
+    "packTitle": "Bono de 250 documentos",
+    "packBody": "Pago único. Los documentos se suman a tu capacidad y no caducan.",
+    "buyPack": "Comprar bono",
+    "legal": "El pago se carga en tu cuenta de Google Play. La suscripción se renueva cada mes hasta que la canceles en Google Play.",
+    "restore": "Restaurar compras",
+    "restoring": "Restaurando…",
+    "manage": "Gestionar en Google Play",
+    "adminsOnly": "Solo el propietario o un administrador de la organización puede contratar o cambiar el plan.",
+    "paysOutside": "Tu suscripción no se contrató en Google Play, así que no se puede cambiar desde aquí.",
+    "doneTitle": "Plan activado",
+    "doneBody": "Ya tienes el plan {{plan}}. Gracias por confiar en Archivum.",
+    "packDoneTitle": "Bono añadido",
+    "packDoneBody": "Los 250 documentos ya están en tu cuenta.",
+    "pendingTitle": "Compra recibida",
+    "pendingBody": "Google Play ha confirmado el pago. Tu cuenta se actualizará en unos minutos; si no, vuelve a abrir la app.",
+    "restoredTitle": "Compras restauradas",
+    "restoredBody": "Hemos vuelto a comprobar las compras de esta cuenta de Google Play.",
+    "error": "No se pudo completar la compra. {{detail}}",
+    "cancelInPlay": "Tu suscripción es de Google Play: se cancela allí."
   }
 }
