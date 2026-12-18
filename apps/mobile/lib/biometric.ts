@@ -32,10 +32,14 @@ export type BiometricKind = "faceId" | "touchId" | "face" | "fingerprint" | "gen
 export interface BiometricSupport {
   /** Hardware present and at least one face or finger enrolled. */
   available: boolean;
+  /** The phone has a fingerprint or face sensor, enrolled or not. With
+   * hasHardware and not available, the person only has to register a
+   * fingerprint or face in the phone's own settings. */
+  hasHardware: boolean;
   kind: BiometricKind;
 }
 
-const NONE: BiometricSupport = { available: false, kind: "generic" };
+const NONE: BiometricSupport = { available: false, hasHardware: false, kind: "generic" };
 
 export async function getBiometricSupport(): Promise<BiometricSupport> {
   const la = localAuth();
@@ -53,7 +57,7 @@ export async function getBiometricSupport(): Promise<BiometricSupport> {
     // Android phones often offer both; the system prompt picks, so stay generic.
     else if (face && !finger) kind = "face";
     else if (finger && !face) kind = "fingerprint";
-    return { available: hasHardware && enrolled, kind };
+    return { available: hasHardware && enrolled, hasHardware, kind };
   } catch {
     return NONE;
   }

@@ -903,7 +903,11 @@
       "label": "Desbloquear con {{method}}",
       "hint": "Se pide al abrir la app y al volver tras 5 minutos fuera.",
       "confirm": "Confirma para activarlo",
-      "failed": "No se pudo comprobar. No se ha activado."
+      "failed": "No se pudo comprobar. No se ha activado.",
+      "needsSetup": {
+        "android": "Registra una huella o tu cara en los ajustes del teléfono para activar esta opción.",
+        "ios": "Configura Face ID o Touch ID en los Ajustes del iPhone para activar esta opción."
+      }
     },
     "lock": {
       "title": "Archivum está bloqueada",

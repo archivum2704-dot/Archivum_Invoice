@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect } from "react";
 import {
   View, Text, TouchableOpacity, ScrollView, Switch,
-  Alert, ActivityIndicator, Linking, Image,
+  Alert, ActivityIndicator, Linking, Image, AppState, Platform,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
@@ -536,14 +536,25 @@ export default function AjustesScreen() {
   useEffect(() => {
     if (!userId) return;
     let alive = true;
-    void (async () => {
+    const load = async () => {
       const [support, on] = await Promise.all([getBiometricSupport(), isBiometricLockEnabled(userId)]);
       if (!alive) return;
       setBioSupport(support);
       setBioOn(on);
-    })();
-    return () => { alive = false; };
+    };
+    void load();
+    // Coming back from the phone's settings after registering a fingerprint
+    // or face: the option becomes usable without leaving this screen.
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state === "active") void load();
+    });
+    return () => { alive = false; sub.remove(); };
   }, [userId]);
+  // Sensor present but nothing registered: the option stays visible with a
+  // hint instead of vanishing, so nobody thinks the app lacks it. It can
+  // still be turned off if it was on before the fingerprints were removed.
+  const bioShown = !!bioSupport && (bioSupport.available || bioSupport.hasHardware || bioOn);
+  const bioNeedsSetup = !!bioSupport && !bioSupport.available;
 
   const toggleBiometric = async (val: boolean) => {
     if (!userId || bioBusy) return;
@@ -896,7 +907,7 @@ export default function AjustesScreen() {
 
             <View style={{
               flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: spacing.md + 2,
-              borderBottomWidth: bioSupport?.available ? 1 : 0, borderBottomColor: C.border,
+              borderBottomWidth: bioShown ? 1 : 0, borderBottomColor: C.border,
             }}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm - 2 }}>
                 <Bell size={15} color={C.muted} strokeWidth={1.75} />
@@ -910,18 +921,20 @@ export default function AjustesScreen() {
               />
             </View>
 
-            {bioSupport?.available && (
+            {bioShown && (
               <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: spacing.md + 2, gap: spacing.md }}>
                 <View style={{ flex: 1, gap: 2 }}>
                   <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm - 2 }}>
                     <BioIcon size={15} color={C.muted} strokeWidth={1.75} />
                     <Text style={{ fontFamily: fonts.medium, fontSize: 13, color: C.text }}>{t("biometric.setting.label", { method: bioMethod })}</Text>
                   </View>
-                  <Text style={{ fontFamily: fonts.regular, fontSize: 12, color: C.muted, lineHeight: 16 }}>{t("biometric.setting.hint")}</Text>
+                  <Text style={{ fontFamily: fonts.regular, fontSize: 12, color: bioNeedsSetup ? C.yellow : C.muted, lineHeight: 16 }}>
+                    {bioNeedsSetup ? t(`biometric.setting.needsSetup.${Platform.OS === "ios" ? "ios" : "android"}`) : t("biometric.setting.hint")}
+                  </Text>
                 </View>
                 <Switch
                   value={bioOn}
-                  disabled={bioBusy}
+                  disabled={bioBusy || (bioNeedsSetup && !bioOn)}
                   onValueChange={(v) => { void toggleBiometric(v); }}
                   trackColor={{ false: C.border, true: C.blue }}
                   thumbColor="#FFFFFF"
