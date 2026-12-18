@@ -59,6 +59,16 @@ type RcEvent = {
   original_transaction_id?: string
 }
 
+/**
+ * ¿El producto del evento es el que tiene ahora la organización? Google Play
+ * puede añadir el plan base («producto:mensual»); sin producto guardado (filas
+ * anteriores a la columna) se da por bueno, como antes.
+ */
+function sameStoreProduct(eventProduct: string | undefined, current: string | null | undefined): boolean {
+  if (!current || !eventProduct) return true
+  return eventProduct.split(':')[0] === current.split(':')[0]
+}
+
 function storeOf(event: RcEvent): BillingStore | null {
   if (event.store === 'APP_STORE' || event.store === 'MAC_APP_STORE') return 'app_store'
   if (event.store === 'PLAY_STORE') return 'play_store'
@@ -110,7 +120,7 @@ export async function POST(req: NextRequest) {
 
   const { data: org } = await admin
     .from('organizations')
-    .select('id, subscription_plan, subscription_status, stripe_subscription_id, billing_store')
+    .select('id, subscription_plan, subscription_status, stripe_subscription_id, billing_store, store_product_id')
     .eq('id', orgId)
     .maybeSingle()
   if (!org) {
@@ -170,15 +180,18 @@ export async function POST(req: NextRequest) {
         break
 
       case 'BILLING_ISSUE':
-        if (org.billing_store) {
+        if (org.billing_store && sameStoreProduct(event.product_id, org.store_product_id)) {
           await admin.from('organizations').update({ subscription_status: 'past_due' }).eq('id', orgId)
         }
         break
 
       case 'EXPIRATION': {
         // Solo si la suscripción vigente es la de la tienda; si mientras tanto
-        // se contrató en la web, no se toca.
+        // se contrató en la web, no se toca. Tampoco si caduca un producto que
+        // ya no es el vigente: al cambiar de plan en Google Play, el plan nuevo
+        // llega como INITIAL_PURCHASE y el viejo podría caducar después.
         if (!org.billing_store) break
+        if (!sameStoreProduct(event.product_id, org.store_product_id)) break
         await admin.from('organizations').update({
           subscription_plan: 'free',
           subscription_status: 'active',
@@ -190,7 +203,17 @@ export async function POST(req: NextRequest) {
       }
 
       case 'NON_RENEWING_PURCHASE':
-        if (isDocsPackProduct(event.product_id)) await topUp(ADDONS.extraDocs.docs)
+        // Bono de documentos comprado en la app: igual que el bono de Stripe,
+        // recarga la bolsa y suma un bono a extra_docs_quantity, que es lo que
+        // amplía la capacidad desde el 17 de diciembre (resolveEntitlements).
+        if (isDocsPackProduct(event.product_id)) {
+          await topUp(ADDONS.extraDocs.docs)
+          const { data: cur } = await admin.from('organizations').select('extra_docs_quantity').eq('id', orgId).single()
+          const { error } = await admin.from('organizations')
+            .update({ extra_docs_quantity: (cur?.extra_docs_quantity ?? 0) + 1 })
+            .eq('id', orgId)
+          if (error) console.error('[revenuecat] extra_docs_quantity', orgId, error)
+        }
         break
 
       default:
