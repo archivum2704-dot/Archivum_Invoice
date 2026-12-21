@@ -8,7 +8,7 @@ import { supabase } from "@/lib/supabase";
 import { useColors } from "@/lib/colors";
 import { fonts } from "@/lib/typography";
 import { spacing } from "@/lib/spacing";
-import { PLANS } from "@/lib/pricing";
+import { ADDONS, PLANS } from "@/lib/pricing";
 import { Button, Card } from "@/components/ui";
 import { STORE_PLAN_ORDER, planForStoreProduct, storeProductForPlan } from "@/lib/store-billing";
 import {
@@ -58,11 +58,13 @@ export function StorePlans({ plansOnly = false, onAvailability }: {
 }) {
   const C = useColors();
   const { t } = useTranslation();
-  const { orgId, isAdmin, isPaid, refreshProfile } = useAuth();
+  const { orgId, isAdmin, isPaid, refreshOrg } = useAuth();
   const [state, setState] = useState<StorePlansAvailability>(STORE_PURCHASES_PLATFORM ? "loading" : "unavailable");
   const [catalog, setCatalog] = useState<StoreCatalog | null>(null);
   const [billing, setBilling] = useState<BillingRow | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  // Tras pagar: el servidor tarda unos segundos en recibir la compra.
+  const [activating, setActivating] = useState(false);
 
   useEffect(() => { onAvailability?.(state); }, [state, onAvailability]);
 
@@ -87,18 +89,35 @@ export function StorePlans({ plansOnly = false, onAvailability }: {
     return () => { alive = false; };
   }, [orgId]);
 
-  /** Espera a que el servidor refleje la compra (lo normal: segundos). */
-  const waitFor = useCallback(async (done: (row: BillingRow) => boolean): Promise<boolean> => {
+  /**
+   * Espera a que el servidor refleje la compra (lo normal: segundos; con
+   * Google a veces un minuto) y aplica el plan en la app sin cerrar sesión ni
+   * reiniciar (refreshOrg). Si tarda más, sigue mirando unos minutos en
+   * segundo plano y lo aplica en cuanto llega.
+   */
+  const waitFor = useCallback(async (
+    done: (row: BillingRow) => boolean,
+    { tries = 45, afterPurchase = true }: { tries?: number; afterPurchase?: boolean } = {},
+  ): Promise<boolean> => {
     if (!orgId) return false;
-    for (let i = 0; i < 15; i++) {
-      await sleep(2000);
-      const row = await readBilling(orgId);
-      if (row) setBilling(row);
-      if (row && done(row)) { await refreshProfile(); return true; }
+    const poll = async (tries: number, everyMs: number) => {
+      for (let i = 0; i < tries; i++) {
+        await sleep(everyMs);
+        const row = await readBilling(orgId);
+        if (row) setBilling(row);
+        if (row && done(row)) { await refreshOrg(); return true; }
+      }
+      return false;
+    };
+    if (afterPurchase) setActivating(true);
+    try {
+      if (await poll(tries, 2000)) return true;
+    } finally {
+      setActivating(false);
     }
-    await refreshProfile();
+    if (afterPurchase) void poll(30, 10000);
     return false;
-  }, [orgId, refreshProfile]);
+  }, [orgId, refreshOrg]);
 
   if (state === "unavailable") return null;
   if (state === "loading") {
@@ -116,7 +135,12 @@ export function StorePlans({ plansOnly = false, onAvailability }: {
     try {
       const outcome = await buySubscription(product, onPlay ? billing?.store_product_id ?? null : null);
       if (outcome === "cancelled") return;
-      const active = await waitFor(row => row.subscription_plan === plan && row.billing_store === "play_store");
+      // billing_store puede faltar si la migración de tiendas no está; entonces
+      // basta con el plan activo y sin suscripción de Stripe.
+      const active = await waitFor(row => row.subscription_plan === plan && (
+        row.billing_store === "play_store" ||
+        (row.subscription_status === "active" && !row.stripe_subscription_id)
+      ));
       Alert.alert(
         active ? t("storePlans.doneTitle") : t("storePlans.pendingTitle"),
         active ? t("storePlans.doneBody", { plan: PLANS[plan as keyof typeof PLANS].name }) : t("storePlans.pendingBody"),
@@ -150,7 +174,7 @@ export function StorePlans({ plansOnly = false, onAvailability }: {
     setBusy("restore");
     try {
       await restore();
-      await waitFor(row => row.billing_store === "play_store");
+      await waitFor(row => row.billing_store === "play_store", { tries: 5, afterPurchase: false });
       Alert.alert(t("storePlans.restoredTitle"), t("storePlans.restoredBody"));
     } catch (e) {
       Alert.alert(t("common.error"), t("storePlans.error", { detail: purchaseErrorMessage(e) }));
@@ -167,6 +191,12 @@ export function StorePlans({ plansOnly = false, onAvailability }: {
 
   return (
     <View style={{ gap: spacing.md }}>
+      {activating && (
+        <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm, backgroundColor: C.segmentBg, borderRadius: 12, padding: spacing.md }}>
+          <ActivityIndicator color={C.blue} />
+          <Text style={{ flex: 1, fontFamily: fonts.regular, fontSize: 13, color: C.text, lineHeight: 19 }}>{t("storePlans.activating")}</Text>
+        </View>
+      )}
       {paysOutside ? note(t("storePlans.paysOutside")) : STORE_PLAN_ORDER.map(plan => {
         const productId = storeProductForPlan(plan);
         const product = productId ? catalog?.plans[productId] : undefined;
@@ -204,6 +234,20 @@ export function StorePlans({ plansOnly = false, onAvailability }: {
           </Card>
         );
       })}
+
+      {!plansOnly && (billing?.extra_docs_quantity ?? 0) > 0 && (
+        <View style={{ backgroundColor: C.segmentBg, borderRadius: 12, padding: spacing.md }}>
+          <Text style={{ fontFamily: fonts.semibold, fontSize: 14, color: C.text }}>
+            {t("storePlans.ownedPacks", {
+              count: billing?.extra_docs_quantity ?? 0,
+              docs: ((billing?.extra_docs_quantity ?? 0) * ADDONS.extraDocs.docs).toLocaleString(),
+            })}
+          </Text>
+          <Text style={{ fontFamily: fonts.regular, fontSize: 12, color: C.muted, marginTop: 2, lineHeight: 17 }}>
+            {t("storePlans.ownedPacksHint")}
+          </Text>
+        </View>
+      )}
 
       {!plansOnly && isPaid && catalog?.docsPack && (
         <Card>

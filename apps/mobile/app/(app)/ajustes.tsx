@@ -4,7 +4,7 @@ import {
   Alert, ActivityIndicator, Linking, Image, AppState, Platform,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   Building2, Copy, Check, Users, Globe, Moon,
@@ -586,7 +586,10 @@ export default function AjustesScreen() {
   const bioMethod = t(`biometric.method.${bioSupport?.kind ?? "generic"}`);
   const BioIcon = bioSupport?.kind === "faceId" || bioSupport?.kind === "face" ? ScanFace : Fingerprint;
 
-  useEffect(() => {
+  // Se vuelve a leer cada vez que se entra en Ajustes: la pestaña queda
+  // montada, y sin esto un bono o un plan comprado en «Planes y bonos» (o en
+  // la web) no aparecía hasta cerrar la app del todo.
+  const loadPlan = useCallback(() => {
     if (!org?.id) return;
     (async () => {
       const [{ data: orgData }, { count: memberCount }, { count: companyCount }, { count: docCount }] = await Promise.all([
@@ -617,6 +620,8 @@ export default function AjustesScreen() {
       }
     })();
   }, [org?.id]);
+
+  useFocusEffect(loadPlan);
 
   const handleCopy = useCallback(async () => {
     if (org?.access_code) {

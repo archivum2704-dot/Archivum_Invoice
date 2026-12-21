@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { View, Text, TouchableOpacity, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { ArrowLeft } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { useColors } from "@/lib/colors";
@@ -18,6 +18,10 @@ export default function PlanesScreen() {
   const C = useColors();
   const { t } = useTranslation();
   const [availability, setAvailability] = useState<StorePlansAvailability>("loading");
+  // La pantalla queda montada entre visitas: al volver se lee otra vez lo
+  // comprado (bonos, plan) en lugar de enseñar lo de la primera visita.
+  const [visit, setVisit] = useState(0);
+  useFocusEffect(useCallback(() => { setVisit(v => v + 1); }, []));
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={["top"]}>
@@ -26,7 +30,7 @@ export default function PlanesScreen() {
         <Text style={{ fontFamily: fonts.extrabold, fontSize: 22, color: C.text }}>{t("storePlans.title")}</Text>
       </View>
       <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.sm, gap: spacing.md }}>
-        <StorePlans onAvailability={setAvailability} />
+        <StorePlans key={visit} onAvailability={setAvailability} />
         {availability === "unavailable" && <BillingNotice />}
       </ScrollView>
     </SafeAreaView>

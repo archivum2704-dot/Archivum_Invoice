@@ -59,6 +59,9 @@ interface AuthContextType {
   signUp: (email: string, password: string, firstName: string, lastName: string, marketing?: boolean) => Promise<string | null>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
+  /** Vuelve a leer solo la organización (plan, estado): tras una compra en la
+   * tienda, para aplicar el plan sin pasar por la carga del perfil. */
+  refreshOrg: () => Promise<void>;
   verifyMfaCode: (code: string) => Promise<string | null>;
   cancelMfa: () => Promise<void>;
 }
@@ -179,6 +182,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const refreshProfile = async () => {
     const { data: { user } } = await supabase.auth.getUser();
     if (user) await loadProfile(user.id);
+  };
+
+  // Tras pagar en Google Play solo cambia la organización. refreshProfile
+  // repite además la comprobación de sesión única, que podía cerrar la sesión
+  // justo después de pagar (por ejemplo, si se había entrado en la web para
+  // ver la compra) y parecía que la compra había fallado. Esa comprobación
+  // sigue haciéndose al abrir la app y al iniciar sesión.
+  const refreshOrg = async () => {
+    const id = org?.id ?? profile?.current_org_id;
+    if (!id) return;
+    const { data: o } = await supabase
+      .from("organizations")
+      .select("id, name, access_code, cif, logo_url, subscription_plan, subscription_status, trial_ends_at, stripe_subscription_id")
+      .eq("id", id)
+      .single();
+    if (o) setOrg(o);
   };
 
   /* ── Auth state listener ───────────────────────────────────────────────── */
@@ -352,7 +371,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return (
     <AuthContext.Provider value={{
       session, profile, org, orgId, role, isPlatformAdmin, isAdmin, isPaid, hasOrders, hasInventory, loading, mfaPending, profileFailed,
-      signInEmpresa, signInUsuario, signUp, signOut, refreshProfile, verifyMfaCode, cancelMfa,
+      signInEmpresa, signInUsuario, signUp, signOut, refreshProfile, refreshOrg, verifyMfaCode, cancelMfa,
     }}>
       {children}
     </AuthContext.Provider>
