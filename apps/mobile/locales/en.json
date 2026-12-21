@@ -968,6 +968,9 @@
     "restoredTitle": "Purchases restored",
     "restoredBody": "We checked the purchases of this Google Play account again.",
     "error": "The purchase couldn't be completed. {{detail}}",
-    "cancelInPlay": "Your subscription is from Google Play: cancel it there."
+    "cancelInPlay": "Your subscription is from Google Play: cancel it there.",
+    "ownedPacks_one": "You have {{count}} pack · {{docs}} extra documents",
+    "ownedPacks_other": "You have {{count}} packs · {{docs}} extra documents",
+    "ownedPacksHint": "How much of each pack you've used is in Settings → Plan and billing."
   }
 }

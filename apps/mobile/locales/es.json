@@ -968,6 +968,9 @@
     "restoredTitle": "Compras restauradas",
     "restoredBody": "Hemos vuelto a comprobar las compras de esta cuenta de Google Play.",
     "error": "No se pudo completar la compra. {{detail}}",
-    "cancelInPlay": "Tu suscripción es de Google Play: se cancela allí."
+    "cancelInPlay": "Tu suscripción es de Google Play: se cancela allí.",
+    "ownedPacks_one": "Tienes {{count}} bono · {{docs}} documentos extra",
+    "ownedPacks_other": "Tienes {{count}} bonos · {{docs}} documentos extra",
+    "ownedPacksHint": "Lo que llevas gastado de cada bono está en Ajustes → Plan y facturación."
   }
 }

@@ -8,7 +8,7 @@ import { supabase } from "@/lib/supabase";
 import { useColors } from "@/lib/colors";
 import { fonts } from "@/lib/typography";
 import { spacing } from "@/lib/spacing";
-import { PLANS } from "@/lib/pricing";
+import { ADDONS, PLANS } from "@/lib/pricing";
 import { Button, Card } from "@/components/ui";
 import { STORE_PLAN_ORDER, planForStoreProduct, storeProductForPlan } from "@/lib/store-billing";
 import {
@@ -204,6 +204,20 @@ export function StorePlans({ plansOnly = false, onAvailability }: {
           </Card>
         );
       })}
+
+      {!plansOnly && (billing?.extra_docs_quantity ?? 0) > 0 && (
+        <View style={{ backgroundColor: C.segmentBg, borderRadius: 12, padding: spacing.md }}>
+          <Text style={{ fontFamily: fonts.semibold, fontSize: 14, color: C.text }}>
+            {t("storePlans.ownedPacks", {
+              count: billing?.extra_docs_quantity ?? 0,
+              docs: ((billing?.extra_docs_quantity ?? 0) * ADDONS.extraDocs.docs).toLocaleString(),
+            })}
+          </Text>
+          <Text style={{ fontFamily: fonts.regular, fontSize: 12, color: C.muted, marginTop: 2, lineHeight: 17 }}>
+            {t("storePlans.ownedPacksHint")}
+          </Text>
+        </View>
+      )}
 
       {!plansOnly && isPaid && catalog?.docsPack && (
         <Card>
