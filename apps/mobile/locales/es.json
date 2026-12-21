@@ -964,13 +964,14 @@
     "packDoneTitle": "Bono añadido",
     "packDoneBody": "Los 250 documentos ya están en tu cuenta.",
     "pendingTitle": "Compra recibida",
-    "pendingBody": "Google Play ha confirmado el pago. Tu cuenta se actualizará en unos minutos; si no, vuelve a abrir la app.",
+    "pendingBody": "Google Play ha confirmado el pago. Tu compra se activará sola en unos minutos, sin cerrar la app ni volver a iniciar sesión.",
     "restoredTitle": "Compras restauradas",
     "restoredBody": "Hemos vuelto a comprobar las compras de esta cuenta de Google Play.",
     "error": "No se pudo completar la compra. {{detail}}",
     "cancelInPlay": "Tu suscripción es de Google Play: se cancela allí.",
     "ownedPacks_one": "Tienes {{count}} bono · {{docs}} documentos extra",
     "ownedPacks_other": "Tienes {{count}} bonos · {{docs}} documentos extra",
-    "ownedPacksHint": "Lo que llevas gastado de cada bono está en Ajustes → Plan y facturación."
+    "ownedPacksHint": "Lo que llevas gastado de cada bono está en Ajustes → Plan y facturación.",
+    "activating": "Pago recibido. Estamos activando tu compra; tarda unos segundos y no hace falta cerrar la app."
   }
 }
