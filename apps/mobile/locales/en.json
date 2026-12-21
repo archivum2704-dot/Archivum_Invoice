@@ -964,10 +964,14 @@
     "packDoneTitle": "Pack added",
     "packDoneBody": "The 250 documents are now in your account.",
     "pendingTitle": "Purchase received",
-    "pendingBody": "Google Play confirmed the payment. Your account will update in a few minutes; if it doesn't, reopen the app.",
+    "pendingBody": "Google Play confirmed the payment. Your purchase will activate on its own in a few minutes, without closing the app or signing in again.",
     "restoredTitle": "Purchases restored",
     "restoredBody": "We checked the purchases of this Google Play account again.",
     "error": "The purchase couldn't be completed. {{detail}}",
-    "cancelInPlay": "Your subscription is from Google Play: cancel it there."
+    "cancelInPlay": "Your subscription is from Google Play: cancel it there.",
+    "ownedPacks_one": "You have {{count}} pack · {{docs}} extra documents",
+    "ownedPacks_other": "You have {{count}} packs · {{docs}} extra documents",
+    "ownedPacksHint": "How much of each pack you've used is in Settings → Plan and billing.",
+    "activating": "Payment received. We're activating your purchase; it takes a few seconds and you don't need to close the app."
   }
 }
